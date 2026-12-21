@@ -262,7 +262,11 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
             "errors": (c.data or {}).get("errors"),
             "last_update": (c.data or {}).get("last_update"),
             "cockpit_login": (
-                "abgelaufen" if c.cockpit_expired else ("aktiv" if c.cockpit else "nicht eingerichtet")
+                "keine Berechtigung"
+                if c.cockpit_no_access
+                else "abgelaufen"
+                if c.cockpit_expired
+                else ("aktiv" if c.cockpit else "nicht eingerichtet")
             ),
             "history_columns": (c.data or {}).get("csv_columns"),
             "endpoint_probe": c.probe,

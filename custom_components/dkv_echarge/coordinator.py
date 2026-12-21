@@ -13,7 +13,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import DkvAuthError, DkvBlockedError, DkvClient, DkvError
+from .api import DkvAuthError, DkvBlockedError, DkvClient, DkvError, DkvNotAvailable
 from .const import (
     CONF_HISTORY_INTERVAL,
     CONF_SCAN_INTERVAL,
@@ -48,6 +48,7 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.client = client
         self.cockpit = cockpit
         self.cockpit_expired = False
+        self.cockpit_no_access = False
         self._history_at = None
         self.tracker = Tracker(hass, entry.entry_id)
         self.slow_interval = timedelta(
@@ -96,7 +97,7 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except DkvBlockedError as err:
             raise UpdateFailed(str(err)) from err
 
-        if self.cockpit and not self.cockpit_expired:
+        if self.cockpit and not self.cockpit_expired and not self.cockpit_no_access:
             await self._update_cockpit(data, now)
 
         if not ok and not data.get("charge_points"):
@@ -116,20 +117,30 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 today = dt_util.now().date()
                 first_last_month = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
                 start = min(today.replace(month=1, day=1), first_last_month)
-                if await self._part(
-                    data,
-                    "sessions_csv",
-                    self.cockpit.get_sessions_csv(
+                try:
+                    data["sessions_csv"] = await self.cockpit.get_sessions_csv(
                         start.isoformat(), today.isoformat(), str(self.hass.config.time_zone)
-                    ),
-                ):
-                    self._history_at = now
-                    sessions, columns = parse_csv(
-                        data["sessions_csv"] or "", dt_util.get_default_time_zone()
                     )
-                    data["csv_sessions"] = sessions
-                    data["csv_columns"] = columns
-                    data["csv_totals"] = summarize(sessions, today)
+                except DkvNotAvailable as err:
+                    # login is valid, but this account may not see the home
+                    # charging reimbursement area (drivers; only the fleet
+                    # manager does). Stop asking, no repair notice.
+                    _LOGGER.warning(
+                        "DKV-Cockpit: keine Berechtigung für die Ladehistorie (%s). "
+                        "Die Ladehistorie wird in Home Assistant mitgeschrieben.",
+                        err,
+                    )
+                    self.cockpit_no_access = True
+                    data["errors"].pop("sessions_csv", None)
+                    return
+                data["errors"].pop("sessions_csv", None)
+                self._history_at = now
+                sessions, columns = parse_csv(
+                    data["sessions_csv"] or "", dt_util.get_default_time_zone()
+                )
+                data["csv_sessions"] = sessions
+                data["csv_columns"] = columns
+                data["csv_totals"] = summarize(sessions, today)
         except DkvAuthError as err:
             _LOGGER.warning("DKV-Cockpit-Anmeldung abgelaufen: %s", err)
             self.cockpit_expired = True

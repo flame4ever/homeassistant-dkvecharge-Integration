@@ -14,13 +14,6 @@
         "data": {
           "redirect_url": "Weiterleitungs-Adresse oder Code"
         }
-      },
-      "cockpit": {
-        "title": "Ladehistorie (optional)",
-        "description": "**Geschafft, die Anmeldung hat geklappt!** Jetzt noch optional die Ladehistorie, **ohne F12 und meist ohne Passwort**:\n\n**1.** Diesen Link im **selben privaten Fenster** öffnen: [DKV-Cockpit]({login_url}).\n**2.** Du landest auf der Seite **„We are sorry… Page not found“**. **Das ist richtig!**\n**3.** Die ganze Adresse **oben aus der Adresszeile** kopieren (Strg+L, dann Strg+C). Sie beginnt mit `my.dkv-mobility.com/auth/callback?`.\n**4.** **Sofort** unten einfügen und OK klicken.\n\nKeine Lust oder klappt nicht? Feld **leer lassen** und OK. Home Assistant zählt die Ladevorgänge dann ab jetzt selbst mit. Nachholen jederzeit unter DKV eCharge → Konfigurieren → Cockpit-Anmeldung.",
-        "data": {
-          "redirect_url": "Adresse aus der Adresszeile"
-        }
       }
     },
     "error": {
@@ -42,7 +35,7 @@
         "title": "DKV eCharge",
         "menu_options": {
           "settings": "Abfrage-Intervalle",
-          "cockpit": "Cockpit-Anmeldung (Ladehistorie)"
+          "cockpit": "Cockpit-Anmeldung (nur für Flottenverwalter)"
         }
       },
       "settings": {
@@ -54,7 +47,7 @@
       },
       "cockpit": {
         "title": "DKV-Cockpit-Anmeldung",
-        "description": "Damit holt Home Assistant die **komplette Ladehistorie** von DKV. Kein F12 nötig. DKV erlaubt hier keine Daueranmeldung: Läuft sie ab, erscheint ein Hinweis unter Einstellungen → Reparaturen, und du wiederholst diese Schritte. Alles andere läuft weiter.\n\n**1.** Diesen Link im Browser öffnen: [DKV-Cockpit-Anmeldung]({login_url}). Bist du dort noch bei DKV angemeldet, geht es ohne Passwort weiter. Sonst mit E-Mail, Passwort und ggf. Einmalcode anmelden.\n**2.** Du landest auf der Seite **„We are sorry… Page not found“**. **Das ist richtig!**\n**3.** Die ganze Adresse **oben aus der Adresszeile** kopieren (Strg+L, dann Strg+C). Sie beginnt mit `my.dkv-mobility.com/auth/callback?`.\n**4.** **Sofort** unten einfügen und OK klicken. Der Code gilt nur ca. 1 Minute.\n\n🔒 Diese Adresse nur hier einfügen, nie in Chats oder Foren.",
+        "description": "**Nur sinnvoll, wenn du im DKV-Cockpit (my.dkv-mobility.com) den Menüpunkt „E-Mobilität → Erstattung Heimladen“ siehst.** Das ist meist nur beim Fuhrpark/Arbeitgeber der Fall, nicht beim Fahrer. Ohne diesen Menüpunkt schreibt Home Assistant die Ladehistorie selbst mit, du musst hier nichts tun.\n\nDamit holt Home Assistant die **komplette Ladehistorie** von DKV. Kein F12 nötig. DKV erlaubt hier keine Daueranmeldung: Läuft sie ab, erscheint ein Hinweis unter Einstellungen → Reparaturen, und du wiederholst diese Schritte. Alles andere läuft weiter.\n\n**1.** Diesen Link im Browser öffnen: [DKV-Cockpit-Anmeldung]({login_url}). Bist du dort noch bei DKV angemeldet, geht es ohne Passwort weiter. Sonst mit E-Mail, Passwort und ggf. Einmalcode anmelden.\n**2.** Du landest auf der Seite **„We are sorry… Page not found“**. **Das ist richtig!**\n**3.** Die ganze Adresse **oben aus der Adresszeile** kopieren (Strg+L, dann Strg+C). Sie beginnt mit `my.dkv-mobility.com/auth/callback?`.\n**4.** **Sofort** unten einfügen und OK klicken. Der Code gilt nur ca. 1 Minute.\n\n🔒 Diese Adresse nur hier einfügen, nie in Chats oder Foren.",
         "data": {
           "redirect_url": "Adresse aus der Adresszeile"
         }

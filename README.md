@@ -109,26 +109,29 @@ musst du nur **einmal** machen. Danach bleibt die Integration angemeldet.
 > 🔒 Diese Adresse ist ein Anmeldeschlüssel. Füge sie nur in Home Assistant
 > ein, nirgendwo sonst: nicht in Chats, Foren oder Fehlerberichte.
 
-### Teil B: Ladehistorie (optional, ohne F12)
+**Fertig!** Das private Fenster kannst du schließen. Die Ladehistorie
+schreibt Home Assistant ab jetzt selbst mit.
 
-Direkt danach fragt der Dialog **„Ladehistorie (optional)“**. Darüber holt
-Home Assistant die komplette Ladehistorie von DKV.
+### Nur für Flottenverwalter: Ladehistorie direkt von DKV
 
-1. Den Link **DKV-Cockpit** im **selben privaten Fenster** öffnen, so wie in
-   Schritt 5.
-2. Weil du gerade angemeldet bist, musst du **kein Passwort** eingeben. Du
-   landest auf einer Seite mit **„We are sorry… Page not found“**. Das ist
-   **richtig**.
-3. Die komplette Adresse **oben aus der Adresszeile** kopieren (`Strg+L`,
-   dann `Strg+C`). Sie beginnt mit `https://my.dkv-mobility.com/auth/callback?`.
-4. Sofort in Home Assistant einfügen und auf **OK** klicken.
+Das brauchen die **meisten nicht**. Es lohnt sich nur, wenn du im DKV-Cockpit
+(my.dkv-mobility.com) links den Menüpunkt **E-Mobilität → Erstattung
+Heimladen** siehst. Den hat in der Regel nur der Fuhrpark bzw. Arbeitgeber,
+nicht der Fahrer. Siehst du ihn, kann Home Assistant die komplette Historie
+von DKV holen, auch ältere Vorgänge:
 
-Du willst das nicht oder es klappt nicht? Dann das Feld **leer lassen** und
-auf **OK** klicken. Home Assistant schreibt die Ladevorgänge dann ab sofort
-selbst mit, siehe [Fragen](#fragen-und-antworten). Nachholen kannst du es
-jederzeit unter **DKV eCharge → Konfigurieren → Cockpit-Anmeldung**.
+1. **DKV eCharge → Konfigurieren → Cockpit-Anmeldung** öffnen.
+2. Den Link im Dialog in einem privaten Fenster öffnen und anmelden. Bist du
+   in diesem Browser noch bei DKV angemeldet, geht es ohne Passwort.
+3. Du landest auf **„We are sorry… Page not found“**. Das ist **richtig**.
+4. Die komplette Adresse **oben aus der Adresszeile** kopieren (`Strg+L`,
+   dann `Strg+C`, beginnt mit `https://my.dkv-mobility.com/auth/callback?`)
+   und sofort in Home Assistant einfügen.
 
-Fertig! Das private Fenster kannst du schließen.
+Hat dein Konto keinen Zugriff, merkt die Integration das selbst. Sie hört dann
+auf zu fragen, und beim Sensor „Verbindung zu DKV“ steht `cockpit_login:
+keine Berechtigung`.
+
 
 ## Häufige Fehler und Lösungen
 
@@ -141,14 +144,14 @@ Fertig! Das private Fenster kannst du schließen.
 | Nach der Anmeldung landest du im DKV-Dashboard | Du hast dich über die DKV-Webseite angemeldet statt über den Link. | Link aus dem Dialog benutzen, am besten im privaten Fenster. |
 | **DKV hat die Anfrage abgewiesen (403)** | Der DKV-Bot-Schutz hat deinen Home-Assistant-Server kurz gesperrt. | Später noch einmal versuchen. |
 | Im Dialog steht nur ein Wort wie `wrong_url` | Der Browser hat alte Übersetzungen im Speicher. | In Home Assistant `Strg+F5` drücken. |
-| Viele Sensoren zeigen „Unbekannt“ | Ohne Cockpit-Anmeldung zählt Home Assistant erst ab der Einrichtung. | Abwarten oder Teil B nachholen. |
+| Viele Historie-Sensoren zeigen „Unbekannt“ oder 0 | Home Assistant zählt erst ab der Einrichtung. | Abwarten, nach dem ersten Ladevorgang füllen sie sich. |
 
 ## Wenn die Anmeldung abläuft
 
 - **App-Anmeldung (Teil A):** Sie bleibt normalerweise dauerhaft gültig.
   Läuft sie doch ab, zeigt Home Assistant bei der Integration **„Neu
   konfigurieren“** an. Klick darauf und wiederhole Teil A.
-- **Cockpit-Anmeldung (Teil B):** DKV erlaubt hier **keine Daueranmeldung**.
+- **Cockpit-Anmeldung (nur Flottenverwalter):** DKV erlaubt hier **keine Daueranmeldung**.
   Sie hält so lange wie deine Sitzung im DKV-Cockpit. Läuft sie ab, erscheint
   unter **Einstellungen → Reparaturen** der Hinweis *DKV-Cockpit-Anmeldung
   abgelaufen*. Alles andere läuft weiter, und die Historie-Sensoren zeigen dann
@@ -216,7 +219,7 @@ Open the link from the dialog in a private window with the developer tools
 open (F12 → Network → *Preserve log*), log in (incl. one-time code), take the
 `Location` response header of the **last** `authenticate?…` request (status
 302, starts with `com.dkv-mobility.app://oauth2redirect?`) and paste it within
-a minute. Next, optionally open the *DKV cockpit* link in the same window. You
+a minute. Fleet managers only (menu "E-Mobility → Home charging reimbursement" visible in the cockpit): under Configure → Cockpit login, open the *DKV cockpit* link. You
 land on "Page not found"; copy the address bar
 (`https://my.dkv-mobility.com/auth/callback?…`) and paste it. This enables the
 full DKV charging history. The cockpit login is not permanent; when it expires,

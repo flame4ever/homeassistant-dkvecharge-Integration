@@ -153,38 +153,13 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 self._abort_if_unique_id_configured()
                 self._data = data
-                return await self.async_step_cockpit()
+                return self._create()
         # a code is only valid with the link it came from: new link each time
         self._new_link()
         return self.async_show_form(
             step_id=step,
             data_schema=vol.Schema({vol.Required(FIELD): str}),
             description_placeholders={"login_url": self._url, "details": details},
-            errors=errors,
-        )
-
-    async def async_step_cockpit(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Optional: cockpit login right after, same browser (no password)."""
-        errors: dict[str, str] = {}
-        details = ""
-        if user_input is not None:
-            raw = (user_input.get(FIELD) or "").strip()
-            if not raw:
-                return self._create()
-            try:
-                self._data[CONF_COCKPIT_TOKEN] = await _cockpit_exchange(
-                    self.hass, raw, self._verifier
-                )
-                return self._create()
-            except DkvError as err:
-                errors["base"], details = _cockpit_error(err)
-        self._verifier, url = _cockpit_link()
-        return self.async_show_form(
-            step_id="cockpit",
-            data_schema=vol.Schema({vol.Optional(FIELD): str}),
-            description_placeholders={"login_url": url, "details": details},
             errors=errors,
         )
 
