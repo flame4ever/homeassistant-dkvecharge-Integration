@@ -69,6 +69,7 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def _login(self, step: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
+        details = ""
         if user_input is not None:
             client = DkvClient(async_get_clientsession(self.hass), "")
             try:
@@ -80,13 +81,15 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
                     await client.exchange_code(value, self._verifier)
             except DkvWrongUrl:
                 errors["base"] = "wrong_url"
-            except DkvAuthError:
+            except DkvAuthError as err:
                 errors["base"] = "invalid_code"
+                details = str(err)
             except DkvBlockedError:
                 errors["base"] = "blocked"
             except DkvError as err:
-                _LOGGER.debug("Login fehlgeschlagen: %s", err)
+                _LOGGER.warning("Login fehlgeschlagen: %s", err)
                 errors["base"] = "cannot_connect"
+                details = str(err)
             else:
                 username = (
                     client.claims.get("preferred_username")
@@ -107,7 +110,7 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id=step,
             data_schema=vol.Schema({vol.Required(FIELD): str}),
-            description_placeholders={"login_url": self._url},
+            description_placeholders={"login_url": self._url, "details": details},
             errors=errors,
         )
 

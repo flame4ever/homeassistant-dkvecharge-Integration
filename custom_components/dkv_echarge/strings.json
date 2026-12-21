@@ -17,9 +17,9 @@
       }
     },
     "error": {
-      "invalid_code": "Code invalid or expired. Use the new link above and try again.",
+      "invalid_code": "DKV rejected the code ({details}). A code is valid for about 60 seconds and only with the link shown above RIGHT NOW: click the link again, log in, paste the address immediately.",
       "blocked": "DKV rejected the request (403). Please try again later.",
-      "cannot_connect": "Could not reach DKV.",
+      "cannot_connect": "Could not reach DKV ({details}).",
       "wrong_url": "That is not the DKV app address. Use the link from this dialog (not the DKV website) and paste the Location header starting with com.dkv-mobility.app://."
     },
     "abort": {

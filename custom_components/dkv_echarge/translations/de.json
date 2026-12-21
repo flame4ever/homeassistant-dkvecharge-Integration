@@ -17,9 +17,9 @@
       }
     },
     "error": {
-      "invalid_code": "Code ungültig oder abgelaufen. Bitte den neuen Link oben verwenden und erneut versuchen.",
+      "invalid_code": "DKV hat den Code abgelehnt ({details}). Der Code gilt nur ca. 60 Sekunden und nur zusammen mit dem Link, der GERADE oben steht: Link erneut anklicken, neu anmelden, Adresse sofort einfügen.",
       "blocked": "DKV hat die Anfrage abgewiesen (403). Bitte später erneut versuchen.",
-      "cannot_connect": "DKV ist nicht erreichbar.",
+      "cannot_connect": "DKV ist nicht erreichbar ({details}).",
       "wrong_url": "Das ist nicht die Adresse der DKV-App. Bitte den Link aus diesem Dialog verwenden (nicht die DKV-Webseite) und den Location-Header mit com.dkv-mobility.app:// einfügen."
     },
     "abort": {

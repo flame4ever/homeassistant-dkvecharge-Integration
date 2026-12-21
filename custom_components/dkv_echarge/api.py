@@ -90,7 +90,12 @@ def build_authorize_url(state: str, challenge: str) -> str:
 
 def parse_login_input(raw: str) -> tuple[str, str]:
     """Return ("code"|"refresh_token", value) from what the user pasted."""
-    raw = (raw or "").strip()
+    raw = (raw or "").strip().replace("&amp;", "&")
+    # tolerate "Location: com.dkv-mobility.app://..." or surrounding quotes
+    pos = raw.find("com.dkv-mobility.app:")
+    if pos > 0:
+        raw = raw[pos:]
+    raw = raw.strip().strip('"').strip("'").split()[0] if raw.strip() else raw
     if raw.startswith("eyJ") and raw.count(".") >= 2:
         return "refresh_token", raw
     if "://" in raw and not raw.startswith("com.dkv-mobility.app:"):
@@ -185,7 +190,16 @@ class DkvClient:
                 if resp.status == 403 and "Access Denied" in text:
                     raise DkvBlockedError("DKV hat die Anfrage abgewiesen (403)")
                 if resp.status in (400, 401):
-                    raise DkvAuthError(f"Anmeldung abgelehnt (HTTP {resp.status})")
+                    try:
+                        err = json.loads(text)
+                        detail = f"{err.get('error')}: {err.get('error_description')}"
+                    except ValueError:
+                        detail = text[:120]
+                    _LOGGER.warning(
+                        "DKV-Token-Endpunkt lehnt ab (%s, HTTP %s): %s",
+                        data.get("grant_type"), resp.status, detail,
+                    )
+                    raise DkvAuthError(detail)
                 if resp.status != 200:
                     raise DkvError(f"Token-Endpunkt HTTP {resp.status}")
                 result = json.loads(text)

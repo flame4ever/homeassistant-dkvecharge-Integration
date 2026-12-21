@@ -46,3 +46,9 @@ def test_wrong_url_rejected():
     with pytest.raises(DkvWrongUrl):
         parse_login_input("https://my.dkv-mobility.com/?state=x&code=abc")
     assert parse_login_input("com.dkv-mobility.app://oauth2redirect?state=s&code=a.b") == ("code", "a.b")
+
+
+def test_location_prefix_tolerated():
+    from custom_components.dkv_echarge.api import parse_login_input
+    raw = 'Location: com.dkv-mobility.app://oauth2redirect?state=s&amp;session_state=t&amp;code=a.b.c\n'
+    assert parse_login_input(raw) == ("code", "a.b.c")
