@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .coordinator import DkvCoordinator
-from .entity import DkvEntity
+from .entity import DEVICE_ACCOUNT, DkvEntity
 
 
 async def async_setup_entry(
@@ -23,7 +23,7 @@ class DkvRefreshButton(DkvEntity, ButtonEntity):
     _attr_icon = "mdi:refresh"
 
     def __init__(self, coordinator: DkvCoordinator) -> None:
-        super().__init__(coordinator, "refresh")
+        super().__init__(coordinator, "refresh", DEVICE_ACCOUNT)
 
     async def async_press(self) -> None:
         self.coordinator._slow_at = None  # noqa: SLF001

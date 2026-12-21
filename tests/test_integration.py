@@ -59,14 +59,14 @@ async def test_setup_states_and_session_tracking(hass: HomeAssistant, aioclient_
     await hass.async_block_till_done()
     assert entry.data["refresh_token"] == "eyJrotated.x.y"
     st = lambda e: hass.states.get(e).state  # noqa: E731
-    assert st("sensor.garage_wallbox_status") == "AVAILABLE"
-    assert st("sensor.garage_electricity_price_contract") == "0.3125"
-    assert hass.states.get("sensor.garage_electricity_price_contract").attributes["unit_of_measurement"] == "EUR/kWh"
-    assert st("sensor.garage_reimbursement_current_period") == "38.58"
-    assert st("sensor.garage_home_charging_energy_this_month") == "0.0"
-    assert st("sensor.garage_home_charging_sessions_this_month") == "0"
-    assert st("sensor.garage_connection_to_dkv") == "ok"
-    assert st("binary_sensor.garage_charging") == "off"
+    assert st("sensor.dkv_wallbox_status") == "AVAILABLE"
+    assert st("sensor.dkv_wallbox_electricity_price_contract") == "0.3125"
+    assert hass.states.get("sensor.dkv_wallbox_electricity_price_contract").attributes["unit_of_measurement"] == "EUR/kWh"
+    assert st("sensor.dkv_wallbox_reimbursement_current_period") == "38.58"
+    assert st("sensor.dkv_wallbox_energy_this_month") == "0.0"
+    assert st("sensor.dkv_wallbox_sessions_this_month") == "0"
+    assert st("sensor.dkv_konto_connection_to_dkv") == "ok"
+    assert st("binary_sensor.dkv_wallbox_charging") == "off"
 
     coordinator = entry.runtime_data
     # session starts
@@ -76,8 +76,8 @@ async def test_setup_states_and_session_tracking(hass: HomeAssistant, aioclient_
     _mock(aioclient_mock, cp)
     await coordinator.async_refresh()
     await hass.async_block_till_done()
-    assert st("binary_sensor.garage_charging") == "on"
-    assert st("sensor.garage_home_charging_sessions_this_month") == "1"
+    assert st("binary_sensor.dkv_wallbox_charging") == "on"
+    assert st("sensor.dkv_wallbox_sessions_this_month") == "1"
     # session ends, more energy booked
     cp2 = copy.deepcopy(cp)
     cp2["chargePoints"][0]["activeSessionId"] = None
@@ -85,20 +85,20 @@ async def test_setup_states_and_session_tracking(hass: HomeAssistant, aioclient_
     _mock(aioclient_mock, cp2)
     await coordinator.async_refresh()
     await hass.async_block_till_done()
-    assert st("binary_sensor.garage_charging") == "off"
+    assert st("binary_sensor.dkv_wallbox_charging") == "off"
     # the counter rise seen in the very poll that reports the start is not
     # attributed to the session (it may belong to the previous one)
-    assert st("sensor.garage_last_home_charging_session_energy") == "8.0"
-    assert st("sensor.garage_home_charging_energy_this_month") == "10.0"
-    assert st("sensor.garage_home_charging_reimbursement_this_month") == "3.12"
-    assert st("sensor.garage_home_charging_sessions_this_month") == "1"
+    assert st("sensor.dkv_wallbox_last_session_energy") == "8.0"
+    assert st("sensor.dkv_wallbox_energy_this_month") == "10.0"
+    assert st("sensor.dkv_wallbox_reimbursement_this_month") == "3.12"
+    assert st("sensor.dkv_wallbox_sessions_this_month") == "1"
     # new DKV period: counter resets
     cp3 = copy.deepcopy(cp2)
     cp3["chargePoints"][0]["reimbursement"] = {"consumption": 2.0, "currencyIsoCode": "EUR", "sum": 0.6}
     _mock(aioclient_mock, cp3)
     await coordinator.async_refresh()
     await hass.async_block_till_done()
-    assert st("sensor.garage_home_charging_energy_this_month") == "12.0"
+    assert st("sensor.dkv_wallbox_energy_this_month") == "12.0"
 
     from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics
     diag = await async_get_config_entry_diagnostics(hass, entry)
@@ -117,7 +117,7 @@ async def test_endpoint_401_is_not_reauth(hass: HomeAssistant, aioclient_mock):
     await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.LOADED
     assert not hass.config_entries.flow.async_progress()
-    assert hass.states.get("sensor.garage_connection_to_dkv").state == "teilweise"
+    assert hass.states.get("sensor.dkv_konto_connection_to_dkv").state == "teilweise"
 
 
 async def test_auth_failure_starts_reauth(hass: HomeAssistant, aioclient_mock):
@@ -154,10 +154,10 @@ async def test_cockpit_login_and_history(hass: HomeAssistant, aioclient_mock):
     await hass.async_block_till_done()
     assert entry.data["cockpit_refresh_token"] == "eyJnew.r.t"
     st = lambda e: hass.states.get(e).state  # noqa: E731
-    assert st("sensor.garage_home_charging_sessions_last_month") == "1"
-    assert st("sensor.garage_last_home_charging_session_energy") == "1234.5"
-    assert hass.states.get("sensor.garage_last_home_charging_session_start").attributes["source"] == "dkv"
-    assert hass.states.get("sensor.garage_connection_to_dkv").attributes["cockpit_login"] == "aktiv"
+    assert st("sensor.dkv_wallbox_sessions_last_month") == "1"
+    assert st("sensor.dkv_wallbox_last_session_energy") == "1234.5"
+    assert hass.states.get("sensor.dkv_wallbox_last_session_start").attributes["source"] == "dkv"
+    assert hass.states.get("sensor.dkv_konto_connection_to_dkv").attributes["cockpit_login"] == "aktiv"
     call = [c for c in aioclient_mock.mock_calls if str(c[1]).startswith(URL_SESSIONS_EXPORT)][-1]
     assert call[1].query["format"] == "csv"
     assert call[3]["X-Customer-Ids"] == "u1"
@@ -188,8 +188,8 @@ async def test_cockpit_expiry_creates_repair(hass: HomeAssistant, aioclient_mock
     await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.LOADED
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"cockpit_expired_{entry.entry_id}")
-    assert hass.states.get("sensor.garage_wallbox_status").state == "AVAILABLE"
-    assert hass.states.get("sensor.garage_connection_to_dkv").attributes["cockpit_login"] == "abgelaufen"
+    assert hass.states.get("sensor.dkv_wallbox_status").state == "AVAILABLE"
+    assert hass.states.get("sensor.dkv_konto_connection_to_dkv").attributes["cockpit_login"] == "abgelaufen"
 
 
 
@@ -205,7 +205,7 @@ async def test_cockpit_without_permission_stops_quietly(hass: HomeAssistant, aio
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    conn = hass.states.get("sensor.garage_connection_to_dkv")
+    conn = hass.states.get("sensor.dkv_konto_connection_to_dkv")
     assert conn.attributes["cockpit_login"] == "keine Berechtigung"
     assert conn.state == "ok"
     assert not ir.async_get(hass).async_get_issue(DOMAIN, f"cockpit_expired_{entry.entry_id}")
@@ -231,16 +231,16 @@ async def test_public_transactions(hass: HomeAssistant, aioclient_mock):
     def st(e):
         return hass.states.get(e).state
 
-    assert st("sensor.garage_public_charging_sessions_this_month") == "1"
-    assert st("sensor.garage_public_charging_energy_this_month") == "47.47"
-    assert st("sensor.garage_public_charging_cost_this_month") == "28.01"
-    assert st("sensor.garage_public_charging_cost_last_month") == "7.5"
-    last = hass.states.get("sensor.garage_last_public_charging_session")
+    assert st("sensor.dkv_ladekarte_sessions_this_month") == "1"
+    assert st("sensor.dkv_ladekarte_energy_this_month") == "47.47"
+    assert st("sensor.dkv_ladekarte_cost_this_month") == "28.01"
+    assert st("sensor.dkv_ladekarte_cost_last_month") == "7.5"
+    last = hass.states.get("sensor.dkv_ladekarte_last_charging_session")
     assert last.attributes["operator"] == "EnBW"
     assert len(last.attributes["recent_sessions"]) == 2
     # home sessions from DKV replace the self-recorded history
-    assert st("sensor.garage_home_charging_energy_this_month") == "20.0"
-    assert hass.states.get("sensor.garage_last_home_charging_session_start").attributes["source"] == "dkv"
+    assert st("sensor.dkv_wallbox_energy_this_month") == "20.0"
+    assert hass.states.get("sensor.dkv_wallbox_last_session_start").attributes["source"] == "dkv"
     body = aioclient_mock.mock_calls[-1][2]
     assert body["assignedCardIds"] == ["70431001000000001"]
     from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics

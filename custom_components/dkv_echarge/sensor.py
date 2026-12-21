@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -19,7 +19,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .coordinator import DkvCoordinator
-from .entity import DkvEntity
+from .entity import DEVICE_ACCOUNT, DEVICE_CARD, DEVICE_WALLBOX, DkvEntity
 
 
 def _cp(c: DkvCoordinator) -> dict[str, Any]:
@@ -150,6 +150,7 @@ class DkvSensorDescription(SensorEntityDescription):
     unit_fn: Callable[[DkvCoordinator], str | None] | None = None
     attrs_fn: Callable[[DkvCoordinator], dict[str, Any]] | None = None
     needs_history: bool = False
+    device: str = DEVICE_WALLBOX
 
 
 def _money(key: str, fn, state_class=SensorStateClass.TOTAL, history=False, icon="mdi:cash"):
@@ -328,6 +329,20 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
 )
 
 
+_CARD_KEYS = {
+    "charge_card", "last_public_charge",
+    *(f"public_{w}_{p}" for w in ("sessions", "energy", "amount") for p in ("month", "last_month", "year")),
+}
+SENSORS = tuple(
+    replace(d, device=DEVICE_CARD)
+    if d.key in _CARD_KEYS
+    else replace(d, device=DEVICE_ACCOUNT)
+    if d.key == "connection"
+    else d
+    for d in SENSORS
+)
+
+
 def _max_power(c: DkvCoordinator) -> float | None:
     connectors = (_cp(c).get("hardwareInfo") or {}).get("connectors") or []
     values = [x.get("maxElectricPower") for x in connectors if x.get("maxElectricPower")]
@@ -356,7 +371,7 @@ class DkvSensor(DkvEntity, SensorEntity):
     entity_description: DkvSensorDescription
 
     def __init__(self, coordinator: DkvCoordinator, description: DkvSensorDescription) -> None:
-        super().__init__(coordinator, description.key)
+        super().__init__(coordinator, description.key, description.device)
         self.entity_description = description
 
     @property

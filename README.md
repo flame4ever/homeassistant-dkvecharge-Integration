@@ -20,20 +20,33 @@ Ladehistorie. Die Integration **liest nur**. Sie startet oder stoppt nichts.
 
 ## Was du bekommst
 
-Ein Gerät mit dem Namen deiner Wallbox und diesen Entitäten:
+Drei Geräte, damit die Sensoren übersichtlich bleiben:
+
+**DKV Wallbox** (zu Hause)
 
 | Entität | Bedeutung |
 | --- | --- |
-| **Wallbox-Status** | z. B. `AVAILABLE` (frei), `CHARGING` (lädt), `OCCUPIED` (Auto steckt) |
+| **Status** | z. B. `AVAILABLE` (frei), `CHARGING` (lädt), `OCCUPIED` (Auto steckt) |
 | **Lädt** | An, solange DKV einen laufenden Ladevorgang meldet |
 | **Erstattete Energie / Erstattung (aktueller Zeitraum)** | kWh und € des laufenden DKV-Abrechnungszeitraums |
 | **Strompreis (Vertrag)** | dein Erstattungspreis in €/kWh |
 | **Vertragsstatus** | z. B. `APPROVED` |
-| **Zuhause geladen (Anzahl / Energie / Erstattung)** | Ladungen an deiner Wallbox, für diesen Monat, letzten Monat und dieses Jahr |
-| **Letzter Ladevorgang zuhause** | Start, Dauer, kWh, €. Die letzten 10 Vorgänge stehen als Attribut dabei |
-| **Öffentlich geladen (Anzahl / Energie / Kosten)** | Ladevorgänge unterwegs mit deiner DKV-Karte, für diesen Monat, letzten Monat und dieses Jahr |
-| **Letzter öffentlicher Ladevorgang** | Zeitpunkt, dazu als Attribute Anbieter, Ort, kWh, Preis, Kosten und die letzten 10 Vorgänge |
-| **Max. Ladeleistung, Firmware, Ladekarte** | Infos zur Hardware und Karte |
+| **Ladungen / Energie / Erstattung** | für diesen Monat, letzten Monat und dieses Jahr |
+| **Letzter Ladevorgang** | Start, Dauer, kWh, €. Die letzten 10 Vorgänge stehen als Attribut dabei |
+| **Max. Ladeleistung, Firmware** | Infos zur Hardware |
+
+**DKV Ladekarte** (öffentliches Laden unterwegs)
+
+| Entität | Bedeutung |
+| --- | --- |
+| **Ladungen / Energie / Kosten** | für diesen Monat, letzten Monat und dieses Jahr |
+| **Letzter Ladevorgang** | Zeitpunkt, dazu als Attribute Anbieter, Ort, kWh, Preis, Kosten und die letzten 10 Vorgänge |
+| **Ladekarte** | Infos zur Karte |
+
+**DKV Konto**
+
+| Entität | Bedeutung |
+| --- | --- |
 | **Verbindung zu DKV** | `ok` oder `teilweise`. Die Details stehen in den Attributen |
 | **Daten neu laden** | Knopf, der sofort alles neu abruft |
 
@@ -169,7 +182,7 @@ zeigt. Sie enthält deine Ladevorgänge unterwegs und, falls DKV sie dort
 führt, auch die an der Wallbox zu Hause. Fehlen die Heim-Ladevorgänge dort,
 schreibt Home Assistant selbst mit: Start und Ende aus dem
 Wallbox-Status, kWh und € aus den Erstattungszählern von DKV. Das gilt ab der
-Einrichtung. Am Attribut `source` des Sensors „Letzter Ladevorgang zuhause (Start)“
+Einrichtung. Am Attribut `source` des Sensors „Letzter Ladevorgang Start“ der DKV Wallbox
 siehst du, welche Quelle gerade genutzt wird.
 
 **Warum fehlen manche öffentlichen Ladevorgänge?**

@@ -64,7 +64,7 @@
   "entity": {
     "sensor": {
       "status": {
-        "name": "Wallbox status"
+        "name": "Status"
       },
       "status_received": {
         "name": "Status received"
@@ -91,73 +91,73 @@
         "name": "Charge card"
       },
       "sessions_month": {
-        "name": "Home charging sessions this month"
+        "name": "Sessions this month"
       },
       "energy_month": {
-        "name": "Home charging energy this month"
+        "name": "Energy this month"
       },
       "amount_month": {
-        "name": "Home charging reimbursement this month"
+        "name": "Reimbursement this month"
       },
       "sessions_last_month": {
-        "name": "Home charging sessions last month"
+        "name": "Sessions last month"
       },
       "energy_last_month": {
-        "name": "Home charging energy last month"
+        "name": "Energy last month"
       },
       "amount_last_month": {
-        "name": "Home charging reimbursement last month"
+        "name": "Reimbursement last month"
       },
       "sessions_year": {
-        "name": "Home charging sessions this year"
+        "name": "Sessions this year"
       },
       "energy_year": {
-        "name": "Home charging energy this year"
+        "name": "Energy this year"
       },
       "amount_year": {
-        "name": "Home charging reimbursement this year"
+        "name": "Reimbursement this year"
       },
       "last_session_start": {
-        "name": "Last home charging session start"
+        "name": "Last session start"
       },
       "last_session_energy": {
-        "name": "Last home charging session energy"
+        "name": "Last session energy"
       },
       "last_session_amount": {
-        "name": "Last home charging session reimbursement"
+        "name": "Last session reimbursement"
       },
       "last_session_duration": {
-        "name": "Last home charging session duration"
+        "name": "Last session duration"
       },
       "public_sessions_month": {
-        "name": "Public charging sessions this month"
+        "name": "Sessions this month"
       },
       "public_energy_month": {
-        "name": "Public charging energy this month"
+        "name": "Energy this month"
       },
       "public_amount_month": {
-        "name": "Public charging cost this month"
+        "name": "Cost this month"
       },
       "public_sessions_last_month": {
-        "name": "Public charging sessions last month"
+        "name": "Sessions last month"
       },
       "public_energy_last_month": {
-        "name": "Public charging energy last month"
+        "name": "Energy last month"
       },
       "public_amount_last_month": {
-        "name": "Public charging cost last month"
+        "name": "Cost last month"
       },
       "public_sessions_year": {
-        "name": "Public charging sessions this year"
+        "name": "Sessions this year"
       },
       "public_energy_year": {
-        "name": "Public charging energy this year"
+        "name": "Energy this year"
       },
       "public_amount_year": {
-        "name": "Public charging cost this year"
+        "name": "Cost this year"
       },
       "last_public_charge": {
-        "name": "Last public charging session"
+        "name": "Last charging session"
       },
       "connection": {
         "name": "Connection to DKV"
