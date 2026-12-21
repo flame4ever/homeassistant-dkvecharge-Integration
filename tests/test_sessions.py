@@ -38,3 +38,11 @@ def test_comma_csv_german_headers():
     sessions, cols = parse_csv(text, TZ)
     assert cols == {"start": "Startzeit", "end": "Endzeit", "energy": "Verbrauch", "amount": "Erstattungsbetrag"}
     assert sessions[0].energy_kwh == 7.5 and sessions[0].duration_min == 60
+
+
+def test_wrong_url_rejected():
+    import pytest
+    from custom_components.dkv_echarge.api import DkvWrongUrl, parse_login_input
+    with pytest.raises(DkvWrongUrl):
+        parse_login_input("https://my.dkv-mobility.com/?state=x&code=abc")
+    assert parse_login_input("com.dkv-mobility.app://oauth2redirect?state=s&code=a.b") == ("code", "a.b")

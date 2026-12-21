@@ -49,6 +49,10 @@ class DkvBlockedError(DkvError):
     """Akamai in front of DKV turned the request away (HTTP 403)."""
 
 
+class DkvWrongUrl(DkvError):
+    """Pasted address is not the redirect of the DKV app client."""
+
+
 class DkvNotAvailable(DkvError):
     """Endpoint not available for this account (404 / 403 from the BFF)."""
 
@@ -89,6 +93,8 @@ def parse_login_input(raw: str) -> tuple[str, str]:
     raw = (raw or "").strip()
     if raw.startswith("eyJ") and raw.count(".") >= 2:
         return "refresh_token", raw
+    if "://" in raw and not raw.startswith("com.dkv-mobility.app:"):
+        raise DkvWrongUrl(raw.split("?", 1)[0])
     if "code=" in raw:
         query = urlparse(raw).query or raw.split("?", 1)[-1]
         code = parse_qs(query).get("code", [""])[0]

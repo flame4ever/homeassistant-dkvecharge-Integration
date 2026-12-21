@@ -35,12 +35,14 @@ Oder den Ordner `custom_components/dkv_echarge` nach
 Einstellungen → Geräte & Dienste → Integration hinzufügen → **DKV eCharge**.
 Die Anmeldung läuft wie bei DKV@Home (am PC mit Chrome, Firefox oder Edge):
 
-1. Link im Dialog öffnen, noch nicht anmelden.
+1. **Den Link aus dem Dialog** öffnen, am besten in einem privaten Fenster.
+   Die normale DKV-Webseite funktioniert nicht (anderer Login-Client).
 2. F12 → Tab **Netzwerk** → **Protokoll beibehalten** anhaken.
-3. Bei DKV anmelden. Danach passiert scheinbar nichts, das ist normal.
-4. Im Netzwerk-Tab nach `authen` filtern, Eintrag
-   `authenticate?session_code=…` anklicken, unter *Antwortheader* den Wert von
-   `Location` kopieren (`com.dkv-mobility.app://oauth2redirect?code=…`).
+3. Bei DKV anmelden und, falls DKV es verlangt, den **Einmalcode** eingeben.
+   Danach passiert scheinbar nichts, das ist normal.
+4. Im Netzwerk-Tab nach `authen` filtern, den **letzten** Eintrag
+   `authenticate?…` mit Status **302** anklicken, unter *Antwortheader* den
+   Wert von `Location` kopieren (`com.dkv-mobility.app://oauth2redirect?…code=…`).
 5. Sofort in das Feld im Dialog einfügen.
 
 Die Integration hält sich danach selbst angemeldet (Offline-Token). Läuft die

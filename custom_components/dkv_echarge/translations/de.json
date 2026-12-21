@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "DKV-Anmeldung",
-        "description": "1. Diesen Link öffnen: [DKV-Anmeldung]({login_url}). Noch nicht anmelden.\n2. F12 drücken, den Tab Netzwerk öffnen und 'Protokoll beibehalten' anhaken.\n3. Bei DKV anmelden. Danach passiert scheinbar nichts, das ist normal.\n4. Im Netzwerk-Tab nach `authen` filtern, den Eintrag `authenticate?session_code=…` anklicken und den Antwortheader `Location` kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?code=`).\n5. Die ganze Adresse sofort unten einfügen. Ein Refresh-Token (beginnt mit `eyJ`) geht auch.",
+        "description": "1. Diesen Link öffnen, am besten in einem privaten Fenster: [DKV-Anmeldung]({login_url}). Nur dieser Link funktioniert, nicht die normale DKV-Webseite.\n2. F12 drücken, Tab Netzwerk öffnen und 'Protokoll beibehalten' anhaken.\n3. Bei DKV anmelden und, falls verlangt, den Einmalcode eingeben. Danach passiert scheinbar nichts, das ist normal.\n4. Im Netzwerk-Tab nach `authen` filtern, den LETZTEN Eintrag `authenticate?…` mit Status 302 anklicken und den Antwortheader `Location` kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?`).\n5. Die ganze Adresse sofort unten einfügen. Ein Refresh-Token (beginnt mit `eyJ`) geht auch.",
         "data": {
           "redirect_url": "Weiterleitungs-Adresse oder Code"
         }
       },
       "reauth_confirm": {
         "title": "Erneut bei DKV anmelden",
-        "description": "1. Diesen Link öffnen: [DKV-Anmeldung]({login_url}). Noch nicht anmelden.\n2. F12 drücken, den Tab Netzwerk öffnen und 'Protokoll beibehalten' anhaken.\n3. Bei DKV anmelden. Danach passiert scheinbar nichts, das ist normal.\n4. Im Netzwerk-Tab nach `authen` filtern, den Eintrag `authenticate?session_code=…` anklicken und den Antwortheader `Location` kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?code=`).\n5. Die ganze Adresse sofort unten einfügen. Ein Refresh-Token (beginnt mit `eyJ`) geht auch.",
+        "description": "1. Diesen Link öffnen, am besten in einem privaten Fenster: [DKV-Anmeldung]({login_url}). Nur dieser Link funktioniert, nicht die normale DKV-Webseite.\n2. F12 drücken, Tab Netzwerk öffnen und 'Protokoll beibehalten' anhaken.\n3. Bei DKV anmelden und, falls verlangt, den Einmalcode eingeben. Danach passiert scheinbar nichts, das ist normal.\n4. Im Netzwerk-Tab nach `authen` filtern, den LETZTEN Eintrag `authenticate?…` mit Status 302 anklicken und den Antwortheader `Location` kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?`).\n5. Die ganze Adresse sofort unten einfügen. Ein Refresh-Token (beginnt mit `eyJ`) geht auch.",
         "data": {
           "redirect_url": "Weiterleitungs-Adresse oder Code"
         }
@@ -19,7 +19,8 @@
     "error": {
       "invalid_code": "Code ungültig oder abgelaufen. Bitte den neuen Link oben verwenden und erneut versuchen.",
       "blocked": "DKV hat die Anfrage abgewiesen (403). Bitte später erneut versuchen.",
-      "cannot_connect": "DKV ist nicht erreichbar."
+      "cannot_connect": "DKV ist nicht erreichbar.",
+      "wrong_url": "Das ist nicht die Adresse der DKV-App. Bitte den Link aus diesem Dialog verwenden (nicht die DKV-Webseite) und den Location-Header mit com.dkv-mobility.app:// einfügen."
     },
     "abort": {
       "already_configured": "Dieses DKV-Konto ist schon eingerichtet.",

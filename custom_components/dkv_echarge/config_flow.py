@@ -23,6 +23,7 @@ from .api import (
     DkvBlockedError,
     DkvClient,
     DkvError,
+    DkvWrongUrl,
     build_authorize_url,
     generate_pkce,
     parse_login_input,
@@ -77,6 +78,8 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
                     await client.refresh()
                 else:
                     await client.exchange_code(value, self._verifier)
+            except DkvWrongUrl:
+                errors["base"] = "wrong_url"
             except DkvAuthError:
                 errors["base"] = "invalid_code"
             except DkvBlockedError:

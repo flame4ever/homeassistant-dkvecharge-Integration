@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "DKV login",
-        "description": "1. Open this link: [DKV login]({login_url}). Do not log in yet.\n2. Press F12, open the Network tab and tick 'Preserve log'.\n3. Log in to DKV. The page then seems to do nothing, that is expected.\n4. Filter the Network tab for `authen`, click the entry `authenticate?session_code=…`, and copy the response header `Location` (starts with `com.dkv-mobility.app://oauth2redirect?code=`).\n5. Paste the whole address below right away. A refresh token (starts with `eyJ`) is accepted as well.",
+        "description": "1. Open this link, ideally in a private window: [DKV login]({login_url}). Only this link works, not the normal DKV website.\n2. Press F12, open the Network tab and tick 'Preserve log'.\n3. Log in to DKV and enter the one-time code if asked. The page then seems to do nothing, that is expected.\n4. Filter the Network tab for `authen`, click the LAST entry `authenticate?…` with status 302, and copy the response header `Location` (starts with `com.dkv-mobility.app://oauth2redirect?`).\n5. Paste the whole address below right away. A refresh token (starts with `eyJ`) is accepted as well.",
         "data": {
           "redirect_url": "Redirect address or code"
         }
       },
       "reauth_confirm": {
         "title": "Log in to DKV again",
-        "description": "1. Open this link: [DKV login]({login_url}). Do not log in yet.\n2. Press F12, open the Network tab and tick 'Preserve log'.\n3. Log in to DKV. The page then seems to do nothing, that is expected.\n4. Filter the Network tab for `authen`, click the entry `authenticate?session_code=…`, and copy the response header `Location` (starts with `com.dkv-mobility.app://oauth2redirect?code=`).\n5. Paste the whole address below right away. A refresh token (starts with `eyJ`) is accepted as well.",
+        "description": "1. Open this link, ideally in a private window: [DKV login]({login_url}). Only this link works, not the normal DKV website.\n2. Press F12, open the Network tab and tick 'Preserve log'.\n3. Log in to DKV and enter the one-time code if asked. The page then seems to do nothing, that is expected.\n4. Filter the Network tab for `authen`, click the LAST entry `authenticate?…` with status 302, and copy the response header `Location` (starts with `com.dkv-mobility.app://oauth2redirect?`).\n5. Paste the whole address below right away. A refresh token (starts with `eyJ`) is accepted as well.",
         "data": {
           "redirect_url": "Redirect address or code"
         }
@@ -19,7 +19,8 @@
     "error": {
       "invalid_code": "Code invalid or expired. Use the new link above and try again.",
       "blocked": "DKV rejected the request (403). Please try again later.",
-      "cannot_connect": "Could not reach DKV."
+      "cannot_connect": "Could not reach DKV.",
+      "wrong_url": "That is not the DKV app address. Use the link from this dialog (not the DKV website) and paste the Location header starting with com.dkv-mobility.app://."
     },
     "abort": {
       "already_configured": "This DKV account is already set up.",
