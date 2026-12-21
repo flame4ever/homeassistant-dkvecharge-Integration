@@ -28,7 +28,7 @@
       "blocked": "DKV just turned the request away (bot protection, error 403). Please wait a few minutes and try again.",
       "cannot_connect": "DKV cannot be reached right now ({details}). Check your internet connection and try again later.",
       "wrong_url": "That is not the right address. You need the **Location** value from the Network tab (starts with `com.dkv-mobility.app://`), not the address bar. And please use the link from this window, not the normal DKV website.",
-      "wrong_url_cockpit": "That is not the right address. It must start with `https://my.dkv-mobility.com/auth/callback?`. Open the link from this window and copy the address of the \"Page not found\" page from the address bar."
+      "wrong_url_cockpit": "That is not the right address. It must be the address of the \"Page not found\" page (contains `auth/callback?` and `code=`). Open the link from this window and copy the address from the address bar."
     },
     "abort": {
       "already_configured": "This DKV account is already set up.",
@@ -65,7 +65,7 @@
       "blocked": "DKV just turned the request away (bot protection, error 403). Please wait a few minutes and try again.",
       "cannot_connect": "DKV cannot be reached right now ({details}). Check your internet connection and try again later.",
       "wrong_url": "That is not the right address. You need the **Location** value from the Network tab (starts with `com.dkv-mobility.app://`), not the address bar. And please use the link from this window, not the normal DKV website.",
-      "wrong_url_cockpit": "That is not the right address. It must start with `https://my.dkv-mobility.com/auth/callback?`. Open the link from this window and copy the address of the \"Page not found\" page from the address bar."
+      "wrong_url_cockpit": "That is not the right address. It must be the address of the \"Page not found\" page (contains `auth/callback?` and `code=`). Open the link from this window and copy the address from the address bar."
     }
   },
   "entity": {

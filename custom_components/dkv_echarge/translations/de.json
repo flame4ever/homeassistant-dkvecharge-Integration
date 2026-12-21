@@ -28,7 +28,7 @@
       "blocked": "DKV hat die Anfrage gerade abgewiesen (Bot-Schutz, Fehler 403). Bitte ein paar Minuten warten und erneut versuchen.",
       "cannot_connect": "DKV ist gerade nicht erreichbar ({details}). Internetverbindung prüfen und später erneut versuchen.",
       "wrong_url": "Das ist nicht die richtige Adresse. Gebraucht wird der **Location**-Wert aus dem Netzwerk-Reiter (beginnt mit `com.dkv-mobility.app://`), nicht die Adresse aus der Adresszeile. Und bitte den Link aus diesem Fenster benutzen, nicht die normale DKV-Webseite.",
-      "wrong_url_cockpit": "Das ist nicht die richtige Adresse. Sie muss mit `https://my.dkv-mobility.com/auth/callback?` beginnen. Bitte den Link aus diesem Fenster öffnen und die Adresse der Seite „Page not found“ aus der Adresszeile kopieren."
+      "wrong_url_cockpit": "Das ist nicht die richtige Adresse. Sie muss mit der Adresse der Seite „Page not found“ übereinstimmen (enthält `auth/callback?` und `code=`). Bitte den Link aus diesem Fenster öffnen und die Adresse oben aus der Adresszeile kopieren."
     },
     "abort": {
       "already_configured": "Dieses DKV-Konto ist schon eingerichtet.",
@@ -65,7 +65,7 @@
       "blocked": "DKV hat die Anfrage gerade abgewiesen (Bot-Schutz, Fehler 403). Bitte ein paar Minuten warten und erneut versuchen.",
       "cannot_connect": "DKV ist gerade nicht erreichbar ({details}). Internetverbindung prüfen und später erneut versuchen.",
       "wrong_url": "Das ist nicht die richtige Adresse. Gebraucht wird der **Location**-Wert aus dem Netzwerk-Reiter (beginnt mit `com.dkv-mobility.app://`), nicht die Adresse aus der Adresszeile. Und bitte den Link aus diesem Fenster benutzen, nicht die normale DKV-Webseite.",
-      "wrong_url_cockpit": "Das ist nicht die richtige Adresse. Sie muss mit `https://my.dkv-mobility.com/auth/callback?` beginnen. Bitte den Link aus diesem Fenster öffnen und die Adresse der Seite „Page not found“ aus der Adresszeile kopieren."
+      "wrong_url_cockpit": "Das ist nicht die richtige Adresse. Sie muss mit der Adresse der Seite „Page not found“ übereinstimmen (enthält `auth/callback?` und `code=`). Bitte den Link aus diesem Fenster öffnen und die Adresse oben aus der Adresszeile kopieren."
     }
   },
   "entity": {
