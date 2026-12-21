@@ -231,13 +231,16 @@ async def test_public_transactions(hass: HomeAssistant, aioclient_mock):
     def st(e):
         return hass.states.get(e).state
 
-    assert st("sensor.dkv_ladekarte_sessions_this_month") == "1"
-    assert st("sensor.dkv_ladekarte_energy_this_month") == "47.47"
-    assert st("sensor.dkv_ladekarte_cost_this_month") == "28.01"
-    assert st("sensor.dkv_ladekarte_cost_last_month") == "7.5"
-    last = hass.states.get("sensor.dkv_ladekarte_last_charging_session")
+    assert st("sensor.dkv_ladekarte_public_sessions_this_month") == "1"
+    assert st("sensor.dkv_ladekarte_public_energy_this_month") == "47.47"
+    assert st("sensor.dkv_ladekarte_public_cost_this_month") == "28.01"
+    assert st("sensor.dkv_ladekarte_public_cost_last_month") == "7.5"
+    last = hass.states.get("sensor.dkv_ladekarte_public_last_session")
     assert last.attributes["operator"] == "EnBW"
     assert len(last.attributes["recent_sessions"]) == 2
+    assert st("sensor.dkv_ladekarte_home_energy_this_month") == "20.0"
+    assert st("sensor.dkv_ladekarte_home_reimbursement_this_month") == "6.47"
+    assert hass.states.get("sensor.dkv_ladekarte_home_last_session").attributes["context"] == "HOME"
     # home sessions from DKV replace the self-recorded history
     assert st("sensor.dkv_wallbox_energy_this_month") == "20.0"
     assert hass.states.get("sensor.dkv_wallbox_last_session_start").attributes["source"] == "dkv"

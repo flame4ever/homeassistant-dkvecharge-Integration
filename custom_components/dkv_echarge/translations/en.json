@@ -130,34 +130,64 @@
         "name": "Last session duration"
       },
       "public_sessions_month": {
-        "name": "Sessions this month"
+        "name": "Public sessions this month"
       },
       "public_energy_month": {
-        "name": "Energy this month"
+        "name": "Public energy this month"
       },
       "public_amount_month": {
-        "name": "Cost this month"
+        "name": "Public cost this month"
       },
       "public_sessions_last_month": {
-        "name": "Sessions last month"
+        "name": "Public sessions last month"
       },
       "public_energy_last_month": {
-        "name": "Energy last month"
+        "name": "Public energy last month"
       },
       "public_amount_last_month": {
-        "name": "Cost last month"
+        "name": "Public cost last month"
       },
       "public_sessions_year": {
-        "name": "Sessions this year"
+        "name": "Public sessions this year"
       },
       "public_energy_year": {
-        "name": "Energy this year"
+        "name": "Public energy this year"
       },
       "public_amount_year": {
-        "name": "Cost this year"
+        "name": "Public cost this year"
       },
       "last_public_charge": {
-        "name": "Last charging session"
+        "name": "Public last session"
+      },
+      "card_home_sessions_month": {
+        "name": "Home sessions this month"
+      },
+      "card_home_energy_month": {
+        "name": "Home energy this month"
+      },
+      "card_home_amount_month": {
+        "name": "Home reimbursement this month"
+      },
+      "card_home_sessions_last_month": {
+        "name": "Home sessions last month"
+      },
+      "card_home_energy_last_month": {
+        "name": "Home energy last month"
+      },
+      "card_home_amount_last_month": {
+        "name": "Home reimbursement last month"
+      },
+      "card_home_sessions_year": {
+        "name": "Home sessions this year"
+      },
+      "card_home_energy_year": {
+        "name": "Home energy this year"
+      },
+      "card_home_amount_year": {
+        "name": "Home reimbursement this year"
+      },
+      "last_card_home_charge": {
+        "name": "Home last session"
       },
       "connection": {
         "name": "Connection to DKV"

@@ -130,34 +130,64 @@
         "name": "Letzter Ladevorgang Dauer"
       },
       "public_sessions_month": {
-        "name": "Ladungen diesen Monat"
+        "name": "Öffentlich Ladungen diesen Monat"
       },
       "public_energy_month": {
-        "name": "Energie diesen Monat"
+        "name": "Öffentlich Energie diesen Monat"
       },
       "public_amount_month": {
-        "name": "Kosten diesen Monat"
+        "name": "Öffentlich Kosten diesen Monat"
       },
       "public_sessions_last_month": {
-        "name": "Ladungen letzten Monat"
+        "name": "Öffentlich Ladungen letzten Monat"
       },
       "public_energy_last_month": {
-        "name": "Energie letzten Monat"
+        "name": "Öffentlich Energie letzten Monat"
       },
       "public_amount_last_month": {
-        "name": "Kosten letzten Monat"
+        "name": "Öffentlich Kosten letzten Monat"
       },
       "public_sessions_year": {
-        "name": "Ladungen dieses Jahr"
+        "name": "Öffentlich Ladungen dieses Jahr"
       },
       "public_energy_year": {
-        "name": "Energie dieses Jahr"
+        "name": "Öffentlich Energie dieses Jahr"
       },
       "public_amount_year": {
-        "name": "Kosten dieses Jahr"
+        "name": "Öffentlich Kosten dieses Jahr"
       },
       "last_public_charge": {
-        "name": "Letzter Ladevorgang"
+        "name": "Öffentlich letzter Ladevorgang"
+      },
+      "card_home_sessions_month": {
+        "name": "Zuhause Ladungen diesen Monat"
+      },
+      "card_home_energy_month": {
+        "name": "Zuhause Energie diesen Monat"
+      },
+      "card_home_amount_month": {
+        "name": "Zuhause Erstattung diesen Monat"
+      },
+      "card_home_sessions_last_month": {
+        "name": "Zuhause Ladungen letzten Monat"
+      },
+      "card_home_energy_last_month": {
+        "name": "Zuhause Energie letzten Monat"
+      },
+      "card_home_amount_last_month": {
+        "name": "Zuhause Erstattung letzten Monat"
+      },
+      "card_home_sessions_year": {
+        "name": "Zuhause Ladungen dieses Jahr"
+      },
+      "card_home_energy_year": {
+        "name": "Zuhause Energie dieses Jahr"
+      },
+      "card_home_amount_year": {
+        "name": "Zuhause Erstattung dieses Jahr"
+      },
+      "last_card_home_charge": {
+        "name": "Zuhause letzter Ladevorgang"
       },
       "connection": {
         "name": "Verbindung zu DKV"

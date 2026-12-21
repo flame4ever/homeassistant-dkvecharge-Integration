@@ -72,12 +72,12 @@ def _csv_totals(c: DkvCoordinator, period: str):
     return totals.get(period)
 
 
-def _public_totals(c: DkvCoordinator, period: str):
-    return ((c.data or {}).get("tx_public_totals") or {}).get(period)
+def _public_totals(c: DkvCoordinator, period: str, source: str = "tx_public"):
+    return ((c.data or {}).get(f"{source}_totals") or {}).get(period)
 
 
-def _public(c: DkvCoordinator, period: str, key: str):
-    totals = _public_totals(c, period)
+def _public(c: DkvCoordinator, period: str, key: str, source: str = "tx_public"):
+    totals = _public_totals(c, period, source)
     if totals is None:
         return None
     if key == "count":
@@ -86,14 +86,14 @@ def _public(c: DkvCoordinator, period: str, key: str):
     return round(value, 3 if key == "energy" else 2)
 
 
-def _last_public(c: DkvCoordinator):
-    sessions = (c.data or {}).get("tx_public") or []
+def _last_public(c: DkvCoordinator, source: str = "tx_public"):
+    sessions = (c.data or {}).get(source) or []
     return sessions[-1] if sessions else None
 
 
-def _public_last_attrs(c: DkvCoordinator) -> dict[str, Any]:
-    last = _last_public(c)
-    sessions = (c.data or {}).get("tx_public") or []
+def _public_last_attrs(c: DkvCoordinator, source: str = "tx_public") -> dict[str, Any]:
+    last = _last_public(c, source)
+    sessions = (c.data or {}).get(source) or []
     attrs = last.as_dict() if last else {}
     attrs["recent_sessions"] = [s.as_dict() for s in sessions[-10:]][::-1]
     return attrs
@@ -305,6 +305,25 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
         value_fn=lambda c: (_last_public(c).start if _last_public(c) else None),
         attrs_fn=_public_last_attrs,
     ),
+    # --- home charging with the DKV card, as DKV lists it ---
+    _count("card_home_sessions_month", lambda c: _public(c, "month", "count", "tx_home")),
+    _energy("card_home_energy_month", lambda c: _public(c, "month", "energy", "tx_home"), state_class=None),
+    _money("card_home_amount_month", lambda c: _public(c, "month", "amount", "tx_home"), state_class=None),
+    _count("card_home_sessions_last_month", lambda c: _public(c, "last_month", "count", "tx_home")),
+    _energy("card_home_energy_last_month", lambda c: _public(c, "last_month", "energy", "tx_home"), state_class=None),
+    _money("card_home_amount_last_month", lambda c: _public(c, "last_month", "amount", "tx_home"), state_class=None),
+    _count("card_home_sessions_year", lambda c: _public(c, "year", "count", "tx_home")),
+    _energy("card_home_energy_year", lambda c: _public(c, "year", "energy", "tx_home"), state_class=None),
+    _money("card_home_amount_year", lambda c: _public(c, "year", "amount", "tx_home"), state_class=None),
+    DkvSensorDescription(
+        key="last_card_home_charge",
+        icon="mdi:home-lightning-bolt",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=lambda c: (
+            _last_public(c, "tx_home").start if _last_public(c, "tx_home") else None
+        ),
+        attrs_fn=lambda c: _public_last_attrs(c, "tx_home"),
+    ),
     # --- connection diagnostics ---
     DkvSensorDescription(
         key="connection",
@@ -330,8 +349,13 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
 
 
 _CARD_KEYS = {
-    "charge_card", "last_public_charge",
-    *(f"public_{w}_{p}" for w in ("sessions", "energy", "amount") for p in ("month", "last_month", "year")),
+    "charge_card", "last_public_charge", "last_card_home_charge",
+    *(
+        f"{prefix}_{w}_{p}"
+        for prefix in ("public", "card_home")
+        for w in ("sessions", "energy", "amount")
+        for p in ("month", "last_month", "year")
+    ),
 }
 SENSORS = tuple(
     replace(d, device=DEVICE_CARD)

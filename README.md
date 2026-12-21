@@ -35,12 +35,14 @@ Drei Geräte, damit die Sensoren übersichtlich bleiben:
 | **Letzter Ladevorgang** | Start, Dauer, kWh, €. Die letzten 10 Vorgänge stehen als Attribut dabei |
 | **Max. Ladeleistung, Firmware** | Infos zur Hardware |
 
-**DKV Ladekarte** (öffentliches Laden unterwegs)
+**DKV Ladekarte** (alle Ladungen mit deiner DKV-Karte, getrennt nach öffentlich und zu Hause)
 
 | Entität | Bedeutung |
 | --- | --- |
-| **Ladungen / Energie / Kosten** | für diesen Monat, letzten Monat und dieses Jahr |
-| **Letzter Ladevorgang** | Zeitpunkt, dazu als Attribute Anbieter, Ort, kWh, Preis, Kosten und die letzten 10 Vorgänge |
+| **Öffentlich Ladungen / Energie / Kosten** | unterwegs geladen, für diesen Monat, letzten Monat und dieses Jahr |
+| **Öffentlich letzter Ladevorgang** | Zeitpunkt, dazu als Attribute Anbieter, Ort, kWh, Preis, Kosten und die letzten 10 Vorgänge |
+| **Zuhause Ladungen / Energie / Erstattung** | zu Hause geladen, so wie DKV es in der Kartenliste führt |
+| **Zuhause letzter Ladevorgang** | wie oben, für zu Hause |
 | **Ladekarte** | Infos zur Karte |
 
 **DKV Konto**
