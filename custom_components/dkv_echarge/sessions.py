@@ -73,6 +73,10 @@ class Session:
     evse_id: str | None = None
     price_status: str | None = None
     session_id: str | None = None
+    street: str | None = None
+    city: str | None = None
+    country: str | None = None
+    distance_km: float | None = None
     raw: dict[str, str] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
@@ -85,7 +89,7 @@ class Session:
             "currency": self.currency,
             "duration_min": self.duration_min,
         }
-        for key in ("context", "operator", "location", "evse_id", "price_status"):
+        for key in ("context", "operator", "location", "evse_id", "price_status", "distance_km"):
             value = getattr(self, key)
             if value is not None:
                 result[key] = value

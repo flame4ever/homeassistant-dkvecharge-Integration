@@ -34,10 +34,12 @@ from .const import (
     COCKPIT_REDIRECT_URI,
     COCKPIT_SCOPE,
     CONF_COCKPIT_TOKEN,
+    CONF_DISTANCE_KM,
     CONF_HISTORY_INTERVAL,
     CONF_REFRESH_TOKEN,
     CONF_SCAN_INTERVAL,
     CONF_USERNAME,
+    DEFAULT_DISTANCE_KM,
     DEFAULT_HISTORY_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -200,6 +202,10 @@ class DkvOptionsFlow(OptionsFlow):
                         CONF_HISTORY_INTERVAL,
                         default=opts.get(CONF_HISTORY_INTERVAL, DEFAULT_HISTORY_INTERVAL),
                     ): vol.All(int, vol.Range(min=5, max=1440)),
+                    vol.Required(
+                        CONF_DISTANCE_KM,
+                        default=opts.get(CONF_DISTANCE_KM, DEFAULT_DISTANCE_KM),
+                    ): vol.All(vol.Coerce(float), vol.Range(min=1, max=1000)),
                 }
             ),
         )

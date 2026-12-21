@@ -64,6 +64,7 @@ def _options(entry: ConfigEntry) -> tuple:
         entry.options.get(CONF_SCAN_INTERVAL),
         entry.options.get(CONF_HISTORY_INTERVAL),
         entry.options.get("cockpit_login_at"),
+        entry.options.get("distance_km"),
     )
 
 

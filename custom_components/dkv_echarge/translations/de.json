@@ -42,7 +42,8 @@
         "title": "Abfrage",
         "data": {
           "scan_interval": "Intervall Wallbox-Status (Sekunden)",
-          "history_interval": "Intervall Ladekarte (Minuten)"
+          "history_interval": "Intervall Ladekarte (Minuten)",
+          "distance_km": "Entfernungsgrenze zur Wallbox zu Hause (km)"
         }
       },
       "cockpit": {
@@ -188,6 +189,18 @@
       },
       "last_card_home_charge": {
         "name": "Zuhause letzter Ladevorgang"
+      },
+      "amount_12_months": {
+        "name": "Erstattung letzte 12 Monate"
+      },
+      "public_amount_12_months": {
+        "name": "Öffentlich Kosten letzte 12 Monate"
+      },
+      "public_far_12_months": {
+        "name": "Öffentlich über {km} km entfernt (12 Monate)"
+      },
+      "public_near_12_months": {
+        "name": "Öffentlich bis {km} km entfernt (12 Monate)"
       },
       "connection": {
         "name": "Verbindung zu DKV"

@@ -45,6 +45,18 @@ Drei Geräte, damit die Sensoren übersichtlich bleiben:
 | **Zuhause letzter Ladevorgang** | wie oben, für zu Hause |
 | **Ladekarte** | Infos zur Karte |
 
+Dazu kommen Auswertungen über die **letzten 12 Monate**: die Erstattung pro
+Monat (Sensor „Erstattung letzte 12 Monate“ bei der Wallbox, die Monate stehen im
+Attribut `monthly`) und bei der Ladekarte die Zahl der öffentlichen Ladungen
+**über bzw. bis 50 km** von deiner Wallbox entfernt. Fertige Dashboard-Karten
+findest du in [docs/dashboard.md](docs/dashboard.md).
+
+Für die Entfernung schlägt die Integration die Adressen der **öffentlichen
+Ladesäulen** einmalig bei OpenStreetMap (Nominatim) nach und merkt sie sich.
+Deine eigene Adresse wird dabei nicht verschickt. Als Standort zu Hause dient
+die Position der Wallbox bei DKV oder, falls DKV keine liefert, der
+Heimstandort von Home Assistant.
+
 **DKV Konto**
 
 | Entität | Bedeutung |

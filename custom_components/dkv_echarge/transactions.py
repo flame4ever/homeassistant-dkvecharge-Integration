@@ -62,6 +62,9 @@ def parse_transaction(raw: dict[str, Any], tz: tzinfo) -> Session:
         evse_id=raw.get("evseId") or None,
         price_status=raw.get("priceStatus") or None,
         session_id=raw.get("cdrId") or raw.get("transactionId") or None,
+        street=location.get("address") or None,
+        city=location.get("city") or None,
+        country=location.get("country") or None,
     )
     if session.price is None and session.amount and session.energy_kwh:
         session.price = round(session.amount / session.energy_kwh, 4)

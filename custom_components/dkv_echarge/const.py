@@ -52,6 +52,8 @@ CONF_COCKPIT_TOKEN = "cockpit_refresh_token"
 CONF_USERNAME = "username"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_HISTORY_INTERVAL = "history_interval"
+CONF_DISTANCE_KM = "distance_km"
+DEFAULT_DISTANCE_KM = 50
 
 DEFAULT_SCAN_INTERVAL = 120  # seconds, live status of the wallbox
 DEFAULT_HISTORY_INTERVAL = 30  # minutes, charging sessions export

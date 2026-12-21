@@ -10,13 +10,16 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .api import DkvAuthError, DkvBlockedError, DkvClient, DkvError, DkvNotAvailable
 from .const import (
+    CONF_DISTANCE_KM,
     CONF_HISTORY_INTERVAL,
     CONF_SCAN_INTERVAL,
+    DEFAULT_DISTANCE_KM,
     DEFAULT_HISTORY_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -24,7 +27,8 @@ from .const import (
     TRANSACTIONS_MAX_PAGES,
     TRANSACTIONS_PAGE_SIZE,
 )
-from .sessions import parse_csv, summarize
+from .geo import Geocoder, find_coordinates, haversine_km
+from .sessions import Session, parse_csv, summarize
 from .tracker import Tracker
 from .transactions import CONTEXT_HOME, CONTEXT_PUBLIC, by_context, parse_transactions
 
@@ -62,6 +66,9 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.data = {}
         self.options_snapshot: tuple = ()
         self.card_numbers: list[str] | None = None
+        self.distance_km = entry.options.get(CONF_DISTANCE_KM, DEFAULT_DISTANCE_KM)
+        self.geocoder = Geocoder(hass, async_get_clientsession(hass))
+        self.home_source: str | None = None
 
     async def _async_setup(self) -> None:
         await self.tracker.async_load()
@@ -91,6 +98,7 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 await self._part(data, "cards", self.client.get_service_cards())
                 if await self._part(data, "transactions", self._fetch_transactions()):
                     self._summarize_transactions(data)
+                    await self._update_distances(data)
                 self._slow_at = now
         except DkvAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
@@ -135,6 +143,42 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         data["tx_home"] = home
         data["tx_home_totals"] = summarize(home, today) if home else None
         data["tx_contexts"] = sorted({s.context or "?" for s in sessions})
+        data["tx_home_monthly"] = monthly_series(home, today) if home else None
+        data["tx_public_monthly"] = monthly_series(public, today)
+
+    def _home_coordinates(self, data: dict[str, Any]) -> tuple[float, float] | None:
+        """Wallbox position from DKV, else the home location of Home Assistant."""
+        found = find_coordinates(self.charge_point_of(data))
+        if found:
+            self.home_source = "wallbox"
+            return found
+        lat, lon = self.hass.config.latitude, self.hass.config.longitude
+        if lat or lon:
+            self.home_source = "home_assistant"
+            return float(lat), float(lon)
+        self.home_source = None
+        return None
+
+    async def _update_distances(self, data: dict[str, Any]) -> None:
+        """Distance of every public session to the home wallbox."""
+        public: list[Session] = data.get("tx_public") or []
+        home = self._home_coordinates(data)
+        if not public or not home:
+            data["tx_distance"] = None
+            return
+        wanted = {}
+        for s in public:
+            key = Geocoder.key(s.street, s.city, s.country)
+            if s.city:
+                wanted[key] = (key, s.street, s.city, s.country)
+        try:
+            await self.geocoder.resolve(list(wanted.values()))
+        except Exception as err:  # noqa: BLE001 - geocoding must never break updates
+            _LOGGER.debug("Geocoding: %s", err)
+        for s in public:
+            pos = self.geocoder.get(Geocoder.key(s.street, s.city, s.country))
+            s.distance_km = round(haversine_km(home, pos), 1) if pos else None
+        data["tx_distance"] = distance_summary(public, self.distance_km, dt_util.now().date())
 
     async def _update_cockpit(self, data: dict[str, Any], now) -> None:
         """Charging history via the web cockpit login (optional)."""
@@ -199,3 +243,72 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     @property
     def charge_point(self) -> dict[str, Any]:
         return self.charge_point_of(self.data or {})
+
+
+def last_12_months(today) -> list[str]:
+    """'YYYY-MM' of the current month and the 11 before it, oldest first."""
+    months = []
+    year, month = today.year, today.month
+    for _ in range(12):
+        months.append(f"{year:04d}-{month:02d}")
+        month -= 1
+        if month == 0:
+            year, month = year - 1, 12
+    return months[::-1]
+
+
+def monthly_series(sessions: list[Session], today) -> list[dict[str, Any]]:
+    """Count, kWh and amount per month for the last 12 months."""
+    months = last_12_months(today)
+    rows = {m: {"month": m, "count": 0, "energy_kwh": 0.0, "amount": 0.0} for m in months}
+    for s in sessions:
+        when = s.start or s.end
+        if not when:
+            continue
+        row = rows.get(when.strftime("%Y-%m"))
+        if row is None:
+            continue
+        row["count"] += 1
+        row["energy_kwh"] += s.energy_kwh or 0.0
+        row["amount"] += s.amount or 0.0
+    for row in rows.values():
+        row["energy_kwh"] = round(row["energy_kwh"], 2)
+        row["amount"] = round(row["amount"], 2)
+    return [rows[m] for m in months]
+
+
+def distance_summary(sessions: list[Session], limit_km: float, today) -> dict[str, Any]:
+    """Public sessions of the last 12 months, split by distance to home."""
+    months = set(last_12_months(today))
+    result: dict[str, Any] = {
+        "limit_km": limit_km,
+        "far": 0,
+        "near": 0,
+        "unknown": 0,
+        "monthly": {m: {"far": 0, "near": 0} for m in sorted(months)},
+        "sessions": [],
+    }
+    for s in sessions:
+        when = s.start or s.end
+        if not when or when.strftime("%Y-%m") not in months:
+            continue
+        if s.distance_km is None:
+            result["unknown"] += 1
+            kind = "unknown"
+        else:
+            kind = "far" if s.distance_km > limit_km else "near"
+            result[kind] += 1
+            result["monthly"][when.strftime("%Y-%m")][kind] += 1
+        result["sessions"].append(
+            {
+                "date": when.date().isoformat(),
+                "location": s.location,
+                "operator": s.operator,
+                "distance_km": s.distance_km,
+                "energy_kwh": s.energy_kwh,
+                "amount": s.amount,
+                "kind": kind,
+            }
+        )
+    result["sessions"] = result["sessions"][::-1]
+    return result

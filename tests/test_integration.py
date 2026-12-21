@@ -223,6 +223,16 @@ async def test_public_transactions(hass: HomeAssistant, aioclient_mock):
     aioclient_mock.get(URL_CHARGE_POINTS, json=CHARGE_POINTS)
     aioclient_mock.get(URL_SERVICE_CARDS, json=CARDS)
     _probe_404(aioclient_mock, tx_page(dt_util.now().date()))
+    hass.config.latitude, hass.config.longitude = 50.84, 10.95  # Arnstadt
+    from custom_components.dkv_echarge.geo import NOMINATIM_URL
+    async def geo(method, url, data):
+        from pytest_homeassistant_custom_component.test_util.aiohttp import (
+            AiohttpClientMockResponse,
+        )
+        city = url.query.get("city")
+        pos = {"Coburg": ("50.26", "10.96"), "Arnstadt": ("50.83", "10.94")}.get(city)
+        return AiohttpClientMockResponse(method, url, json=[{"lat": pos[0], "lon": pos[1]}] if pos else [])
+    aioclient_mock.get(NOMINATIM_URL, side_effect=geo)
     entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={"refresh_token": "eyJa.b.c", "username": "a"})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -239,12 +249,16 @@ async def test_public_transactions(hass: HomeAssistant, aioclient_mock):
     assert last.attributes["operator"] == "EnBW"
     assert len(last.attributes["recent_sessions"]) == 2
     assert st("sensor.dkv_ladekarte_home_energy_this_month") == "20.0"
+    assert st("sensor.dkv_ladekarte_public_more_than_50_km_away_12_months") == "1"
+    assert st("sensor.dkv_ladekarte_public_within_50_km_12_months") == "1"
+    monthly = hass.states.get("sensor.dkv_wallbox_reimbursement_last_12_months").attributes["monthly"]
+    assert len(monthly) == 12 and monthly[-1]["amount"] == 6.47
     assert st("sensor.dkv_ladekarte_home_reimbursement_this_month") == "6.47"
     assert hass.states.get("sensor.dkv_ladekarte_home_last_session").attributes["context"] == "HOME"
     # home sessions from DKV replace the self-recorded history
     assert st("sensor.dkv_wallbox_energy_this_month") == "20.0"
     assert hass.states.get("sensor.dkv_wallbox_last_session_start").attributes["source"] == "dkv"
-    body = aioclient_mock.mock_calls[-1][2]
+    body = next(c[2] for c in aioclient_mock.mock_calls if c[0] == "POST" and "ev-charge-sessions" in str(c[1]))
     assert body["assignedCardIds"] == ["70431001000000001"]
     from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics
     diag = await async_get_config_entry_diagnostics(hass, entry)

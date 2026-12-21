@@ -42,7 +42,8 @@
         "title": "Polling",
         "data": {
           "scan_interval": "Wallbox status interval (seconds)",
-          "history_interval": "Service card interval (minutes)"
+          "history_interval": "Service card interval (minutes)",
+          "distance_km": "Distance limit to the home wallbox (km)"
         }
       },
       "cockpit": {
@@ -188,6 +189,18 @@
       },
       "last_card_home_charge": {
         "name": "Home last session"
+      },
+      "amount_12_months": {
+        "name": "Reimbursement last 12 months"
+      },
+      "public_amount_12_months": {
+        "name": "Public cost last 12 months"
+      },
+      "public_far_12_months": {
+        "name": "Public more than {km} km away (12 months)"
+      },
+      "public_near_12_months": {
+        "name": "Public within {km} km (12 months)"
       },
       "connection": {
         "name": "Connection to DKV"
