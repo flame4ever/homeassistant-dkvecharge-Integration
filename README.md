@@ -29,8 +29,8 @@ Ein Gerät mit dem Namen deiner Wallbox und diesen Entitäten:
 | **Erstattete Energie / Erstattung (aktueller Zeitraum)** | kWh und € des laufenden DKV-Abrechnungszeitraums |
 | **Strompreis (Vertrag)** | dein Erstattungspreis in €/kWh |
 | **Vertragsstatus** | z. B. `APPROVED` |
-| **Ladevorgänge / Energie / Betrag** | für diesen Monat, letzten Monat und dieses Jahr |
-| **Letzter Ladevorgang** | Start, Dauer, kWh, €. Die letzten 10 Vorgänge stehen als Attribut dabei |
+| **Zuhause geladen (Anzahl / Energie / Erstattung)** | Ladungen an deiner Wallbox, für diesen Monat, letzten Monat und dieses Jahr |
+| **Letzter Ladevorgang zuhause** | Start, Dauer, kWh, €. Die letzten 10 Vorgänge stehen als Attribut dabei |
 | **Öffentlich geladen (Anzahl / Energie / Kosten)** | Ladevorgänge unterwegs mit deiner DKV-Karte, für diesen Monat, letzten Monat und dieses Jahr |
 | **Letzter öffentlicher Ladevorgang** | Zeitpunkt, dazu als Attribute Anbieter, Ort, kWh, Preis, Kosten und die letzten 10 Vorgänge |
 | **Max. Ladeleistung, Firmware, Ladekarte** | Infos zur Hardware und Karte |
@@ -169,7 +169,7 @@ zeigt. Sie enthält deine Ladevorgänge unterwegs und, falls DKV sie dort
 führt, auch die an der Wallbox zu Hause. Fehlen die Heim-Ladevorgänge dort,
 schreibt Home Assistant selbst mit: Start und Ende aus dem
 Wallbox-Status, kWh und € aus den Erstattungszählern von DKV. Das gilt ab der
-Einrichtung. Am Attribut `source` des Sensors „Letzter Ladevorgang Start“
+Einrichtung. Am Attribut `source` des Sensors „Letzter Ladevorgang zuhause (Start)“
 siehst du, welche Quelle gerade genutzt wird.
 
 **Warum fehlen manche öffentlichen Ladevorgänge?**

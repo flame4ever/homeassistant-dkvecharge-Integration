@@ -63,8 +63,8 @@ async def test_setup_states_and_session_tracking(hass: HomeAssistant, aioclient_
     assert st("sensor.garage_electricity_price_contract") == "0.3125"
     assert hass.states.get("sensor.garage_electricity_price_contract").attributes["unit_of_measurement"] == "EUR/kWh"
     assert st("sensor.garage_reimbursement_current_period") == "38.58"
-    assert st("sensor.garage_energy_this_month") == "0.0"
-    assert st("sensor.garage_charging_sessions_this_month") == "0"
+    assert st("sensor.garage_home_charging_energy_this_month") == "0.0"
+    assert st("sensor.garage_home_charging_sessions_this_month") == "0"
     assert st("sensor.garage_connection_to_dkv") == "ok"
     assert st("binary_sensor.garage_charging") == "off"
 
@@ -77,7 +77,7 @@ async def test_setup_states_and_session_tracking(hass: HomeAssistant, aioclient_
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert st("binary_sensor.garage_charging") == "on"
-    assert st("sensor.garage_charging_sessions_this_month") == "1"
+    assert st("sensor.garage_home_charging_sessions_this_month") == "1"
     # session ends, more energy booked
     cp2 = copy.deepcopy(cp)
     cp2["chargePoints"][0]["activeSessionId"] = None
@@ -88,17 +88,17 @@ async def test_setup_states_and_session_tracking(hass: HomeAssistant, aioclient_
     assert st("binary_sensor.garage_charging") == "off"
     # the counter rise seen in the very poll that reports the start is not
     # attributed to the session (it may belong to the previous one)
-    assert st("sensor.garage_last_session_energy") == "8.0"
-    assert st("sensor.garage_energy_this_month") == "10.0"
-    assert st("sensor.garage_amount_this_month") == "3.12"
-    assert st("sensor.garage_charging_sessions_this_month") == "1"
+    assert st("sensor.garage_last_home_charging_session_energy") == "8.0"
+    assert st("sensor.garage_home_charging_energy_this_month") == "10.0"
+    assert st("sensor.garage_home_charging_reimbursement_this_month") == "3.12"
+    assert st("sensor.garage_home_charging_sessions_this_month") == "1"
     # new DKV period: counter resets
     cp3 = copy.deepcopy(cp2)
     cp3["chargePoints"][0]["reimbursement"] = {"consumption": 2.0, "currencyIsoCode": "EUR", "sum": 0.6}
     _mock(aioclient_mock, cp3)
     await coordinator.async_refresh()
     await hass.async_block_till_done()
-    assert st("sensor.garage_energy_this_month") == "12.0"
+    assert st("sensor.garage_home_charging_energy_this_month") == "12.0"
 
     from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics
     diag = await async_get_config_entry_diagnostics(hass, entry)
@@ -154,9 +154,9 @@ async def test_cockpit_login_and_history(hass: HomeAssistant, aioclient_mock):
     await hass.async_block_till_done()
     assert entry.data["cockpit_refresh_token"] == "eyJnew.r.t"
     st = lambda e: hass.states.get(e).state  # noqa: E731
-    assert st("sensor.garage_charging_sessions_last_month") == "1"
-    assert st("sensor.garage_last_session_energy") == "1234.5"
-    assert hass.states.get("sensor.garage_last_session_start").attributes["source"] == "dkv"
+    assert st("sensor.garage_home_charging_sessions_last_month") == "1"
+    assert st("sensor.garage_last_home_charging_session_energy") == "1234.5"
+    assert hass.states.get("sensor.garage_last_home_charging_session_start").attributes["source"] == "dkv"
     assert hass.states.get("sensor.garage_connection_to_dkv").attributes["cockpit_login"] == "aktiv"
     call = [c for c in aioclient_mock.mock_calls if str(c[1]).startswith(URL_SESSIONS_EXPORT)][-1]
     assert call[1].query["format"] == "csv"
@@ -239,8 +239,8 @@ async def test_public_transactions(hass: HomeAssistant, aioclient_mock):
     assert last.attributes["operator"] == "EnBW"
     assert len(last.attributes["recent_sessions"]) == 2
     # home sessions from DKV replace the self-recorded history
-    assert st("sensor.garage_energy_this_month") == "20.0"
-    assert hass.states.get("sensor.garage_last_session_start").attributes["source"] == "dkv"
+    assert st("sensor.garage_home_charging_energy_this_month") == "20.0"
+    assert hass.states.get("sensor.garage_last_home_charging_session_start").attributes["source"] == "dkv"
     body = aioclient_mock.mock_calls[-1][2]
     assert body["assignedCardIds"] == ["70431001000000001"]
     from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics

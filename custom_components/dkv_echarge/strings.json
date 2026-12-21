@@ -91,43 +91,43 @@
         "name": "Charge card"
       },
       "sessions_month": {
-        "name": "Charging sessions this month"
+        "name": "Home charging sessions this month"
       },
       "energy_month": {
-        "name": "Energy this month"
+        "name": "Home charging energy this month"
       },
       "amount_month": {
-        "name": "Amount this month"
+        "name": "Home charging reimbursement this month"
       },
       "sessions_last_month": {
-        "name": "Charging sessions last month"
+        "name": "Home charging sessions last month"
       },
       "energy_last_month": {
-        "name": "Energy last month"
+        "name": "Home charging energy last month"
       },
       "amount_last_month": {
-        "name": "Amount last month"
+        "name": "Home charging reimbursement last month"
       },
       "sessions_year": {
-        "name": "Charging sessions this year"
+        "name": "Home charging sessions this year"
       },
       "energy_year": {
-        "name": "Energy this year"
+        "name": "Home charging energy this year"
       },
       "amount_year": {
-        "name": "Amount this year"
+        "name": "Home charging reimbursement this year"
       },
       "last_session_start": {
-        "name": "Last session start"
+        "name": "Last home charging session start"
       },
       "last_session_energy": {
-        "name": "Last session energy"
+        "name": "Last home charging session energy"
       },
       "last_session_amount": {
-        "name": "Last session amount"
+        "name": "Last home charging session reimbursement"
       },
       "last_session_duration": {
-        "name": "Last session duration"
+        "name": "Last home charging session duration"
       },
       "public_sessions_month": {
         "name": "Public charging sessions this month"
