@@ -17,7 +17,7 @@
       },
       "cockpit": {
         "title": "Charging history (optional)",
-        "description": "**Done, the login worked!** Optionally add the charging history now, **no F12 and usually no password**:\n\n**1.** Open this link in the **same private window**: [DKV cockpit]({login_url}).\n**2.** You land on the page **\"We are sorry… Page not found\"**. **That is expected!**\n**3.** Copy the whole address **from the address bar** (Ctrl+L, then Ctrl+C). It starts with `https://my.dkv-mobility.com/auth/callback?`.\n**4.** Paste it below **right away** and click OK.\n\nDon't want it or it does not work? Leave the field **empty** and click OK. Home Assistant then records charging sessions itself from now on. You can add it any time under DKV eCharge → Configure → Cockpit login.",
+        "description": "**Done, the login worked!** Optionally add the charging history now, **no F12 and usually no password**:\n\n**1.** Open this link in the **same private window**: [DKV cockpit]({login_url}).\n**2.** You land on the page **\"We are sorry… Page not found\"**. **That is expected!**\n**3.** Copy the whole address **from the address bar** (Ctrl+L, then Ctrl+C). It starts with `my.dkv-mobility.com/auth/callback?`.\n**4.** Paste it below **right away** and click OK.\n\nDon't want it or it does not work? Leave the field **empty** and click OK. Home Assistant then records charging sessions itself from now on. You can add it any time under DKV eCharge → Configure → Cockpit login.",
         "data": {
           "redirect_url": "Address from the address bar"
         }
@@ -54,7 +54,7 @@
       },
       "cockpit": {
         "title": "DKV cockpit login",
-        "description": "This lets Home Assistant fetch the **full charging history** from DKV. No F12 needed. DKV does not allow a permanent login here: when it expires, a notice appears under Settings → Repairs and you repeat these steps. Everything else keeps working.\n\n**1.** Open this link in your browser: [DKV cockpit login]({login_url}). If you are still logged in at DKV there, it goes straight through. Otherwise log in with e-mail, password and the one-time code if asked.\n**2.** You land on the page **\"We are sorry… Page not found\"**. **That is expected!**\n**3.** Copy the whole address **from the address bar** (Ctrl+L, then Ctrl+C). It starts with `https://my.dkv-mobility.com/auth/callback?`.\n**4.** Paste it below **right away** and click OK. The code is valid for about 1 minute only.\n\n🔒 Paste this address here only, never into chats or forums.",
+        "description": "This lets Home Assistant fetch the **full charging history** from DKV. No F12 needed. DKV does not allow a permanent login here: when it expires, a notice appears under Settings → Repairs and you repeat these steps. Everything else keeps working.\n\n**1.** Open this link in your browser: [DKV cockpit login]({login_url}). If you are still logged in at DKV there, it goes straight through. Otherwise log in with e-mail, password and the one-time code if asked.\n**2.** You land on the page **\"We are sorry… Page not found\"**. **That is expected!**\n**3.** Copy the whole address **from the address bar** (Ctrl+L, then Ctrl+C). It starts with `my.dkv-mobility.com/auth/callback?`.\n**4.** Paste it below **right away** and click OK. The code is valid for about 1 minute only.\n\n🔒 Paste this address here only, never into chats or forums.",
         "data": {
           "redirect_url": "Address from the address bar"
         }
