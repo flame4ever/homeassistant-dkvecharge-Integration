@@ -81,6 +81,7 @@ def build_authorize_url(
     client_id: str = CLIENT_ID,
     redirect_uri: str = REDIRECT_URI,
     scope: str = SCOPE,
+    prompt: str | None = "login",
 ) -> str:
     """Build the DKV login link."""
     params = {
@@ -89,10 +90,11 @@ def build_authorize_url(
         "redirect_uri": redirect_uri,
         "scope": scope,
         "state": state,
-        "prompt": "login",
         "code_challenge": challenge,
         "code_challenge_method": "S256",
     }
+    if prompt:
+        params["prompt"] = prompt
     return f"{AUTH_URL}?{urlencode(params)}"
 
 

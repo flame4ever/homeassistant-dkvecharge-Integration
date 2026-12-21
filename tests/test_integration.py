@@ -33,10 +33,16 @@ async def test_config_flow(hass: HomeAssistant, aioclient_mock):
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
     assert "client_id=dkv-app" in result["description_placeholders"]["login_url"]
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"redirect_url": "com.dkv-mobility.app://oauth2redirect?state=x&session_state=y&code=abc.def"})
+    assert result["step_id"] == "cockpit"
+    url = result["description_placeholders"]["login_url"]
+    assert "client_id=dkv-orbit-app" in url and "prompt=" not in url
     with patch("custom_components.dkv_echarge.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"redirect_url": "com.dkv-mobility.app://oauth2redirect?state=x&session_state=y&code=abc.def"})
+            result["flow_id"], {"redirect_url": "https://my.dkv-mobility.com/auth/callback?state=s&code=c.o.d"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["cockpit_refresh_token"] == "eyJnew.r.t"
     assert result["data"]["refresh_token"] == "eyJnew.r.t"
     assert result["result"].unique_id == "thomas@example.de"
 
@@ -183,3 +189,14 @@ async def test_cockpit_expiry_creates_repair(hass: HomeAssistant, aioclient_mock
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"cockpit_expired_{entry.entry_id}")
     assert hass.states.get("sensor.garage_wallbox_status").state == "AVAILABLE"
     assert hass.states.get("sensor.garage_connection_to_dkv").attributes["cockpit_login"] == "abgelaufen"
+
+
+async def test_config_flow_skip_cockpit(hass: HomeAssistant, aioclient_mock):
+    _mock(aioclient_mock)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"redirect_url": "com.dkv-mobility.app://oauth2redirect?code=abc"})
+    with patch("custom_components.dkv_echarge.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert "cockpit_refresh_token" not in result["data"]

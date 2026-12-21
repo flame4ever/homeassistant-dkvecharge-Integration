@@ -14,13 +14,21 @@
         "data": {
           "redirect_url": "Redirect address or code"
         }
+      },
+      "cockpit": {
+        "title": "Charging history (optional)",
+        "description": "Optional, for the full DKV charging history. Open this link **in the same browser** as before: [DKV cockpit]({login_url}). As you are still logged in, it goes straight to the page \"We are sorry... Page not found\". That is expected.\n\nCopy the full address from the **address bar** (starts with `https://my.dkv-mobility.com/auth/callback?`) and paste it below right away. No F12 needed.\n\nLeave the field empty and press OK to continue without DKV history (HA records sessions itself). You can add it later under Configure.",
+        "data": {
+          "redirect_url": "Address from the address bar"
+        }
       }
     },
     "error": {
       "invalid_code": "DKV rejected the code ({details}). A code is valid for about 60 seconds and only with the link shown above RIGHT NOW: click the link again, log in, paste the address immediately.",
       "blocked": "DKV rejected the request (403). Please try again later.",
       "cannot_connect": "Could not reach DKV ({details}).",
-      "wrong_url": "That is not the DKV app address. Use the link from this dialog (not the DKV website) and paste the Location header starting with com.dkv-mobility.app://."
+      "wrong_url": "That is not the DKV app address. Use the link from this dialog (not the DKV website) and paste the Location header starting with com.dkv-mobility.app://.",
+      "wrong_url_cockpit": "Wrong address. It must start with https://my.dkv-mobility.com/auth/callback?. Use the link from this dialog."
     },
     "abort": {
       "already_configured": "This DKV account is already set up.",
@@ -46,7 +54,7 @@
       },
       "cockpit": {
         "title": "DKV cockpit login",
-        "description": "Optional: second login for the DKV web cockpit, which provides the full DKV charging history. DKV does not allow a permanent login here; it lasts as long as your cockpit session. When it expires, HA reports it under Repairs and everything else keeps working.\n\n1. Open this link, ideally in a private window: [DKV cockpit login]({login_url}).\n2. Log in, enter the one-time code if asked.\n3. You land on the page \"We are sorry... Page not found\". That is expected. Copy the full address from the address bar (starts with `https://my.dkv-mobility.com/auth/callback?`) and paste it below right away.",
+        "description": "Optional: second login for the DKV web cockpit, which provides the full DKV charging history. DKV does not allow a permanent login here; it lasts as long as your cockpit session. When it expires, HA reports it under Repairs and everything else keeps working.\n\n1. Open this link (if your browser is still logged in at DKV it goes straight through): [DKV cockpit login]({login_url}).\n2. Log in, enter the one-time code if asked.\n3. You land on the page \"We are sorry... Page not found\". That is expected. Copy the full address from the address bar (starts with `https://my.dkv-mobility.com/auth/callback?`) and paste it below right away.",
         "data": {
           "redirect_url": "Address from the address bar"
         }

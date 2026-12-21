@@ -45,6 +45,15 @@ Die Anmeldung läuft wie bei DKV@Home (am PC mit Chrome, Firefox oder Edge):
    Wert von `Location` kopieren (`com.dkv-mobility.app://oauth2redirect?…code=…`).
 5. Sofort in das Feld im Dialog einfügen.
 
+6. Danach bietet der Dialog optional die **Cockpit-Anmeldung** für die
+   Ladehistorie an: Link im selben Browser öffnen. Weil du gerade angemeldet
+   bist, geht es ohne Passwort direkt auf die Seite „Page not found“. Die
+   Adresse aus der Adresszeile kopieren und einfügen. Oder Feld leer lassen.
+
+Warum nicht einfach E-Mail und Passwort in HA? DKV schützt die Anmeldung mit
+einem Bot-Schutz, der Formulare von Servern abweist. Die Anmeldung muss daher
+in deinem Browser passieren.
+
 Die Integration hält sich danach selbst angemeldet (Offline-Token). Läuft die
 Anmeldung doch einmal ab, meldet Home Assistant „Erneut anmelden“.
 

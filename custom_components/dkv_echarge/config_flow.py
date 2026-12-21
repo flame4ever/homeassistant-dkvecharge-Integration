@@ -48,6 +48,48 @@ _LOGGER = logging.getLogger(__name__)
 FIELD = "redirect_url"
 
 
+def _cockpit_link() -> tuple[str, str]:
+    """(verifier, url) for the cockpit login. Without prompt=login, so a
+    browser that is still logged in at DKV goes straight through."""
+    verifier, challenge = generate_pkce()
+    url = build_authorize_url(
+        secrets.token_urlsafe(16),
+        challenge,
+        client_id=COCKPIT_CLIENT_ID,
+        redirect_uri=COCKPIT_REDIRECT_URI,
+        scope=COCKPIT_SCOPE,
+        prompt=None,
+    )
+    return verifier, url
+
+
+async def _cockpit_exchange(hass, raw: str, verifier: str) -> str:
+    """Return the cockpit refresh token; raises DkvError subclasses."""
+    client = DkvClient(
+        async_get_clientsession(hass),
+        "",
+        client_id=COCKPIT_CLIENT_ID,
+        redirect_uri=COCKPIT_REDIRECT_URI,
+    )
+    kind, value = parse_login_input(raw, COCKPIT_REDIRECT_URI)
+    if kind == "refresh_token":
+        client.refresh_token = value
+        await client.refresh()
+    else:
+        await client.exchange_code(value, verifier)
+    return client.refresh_token
+
+
+def _cockpit_error(err: Exception) -> tuple[str, str]:
+    if isinstance(err, DkvWrongUrl):
+        return "wrong_url_cockpit", ""
+    if isinstance(err, DkvAuthError):
+        return "invalid_code", str(err)
+    if isinstance(err, DkvBlockedError):
+        return "blocked", ""
+    return "cannot_connect", str(err)
+
+
 class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
     """Login: open link, log in, paste the com.dkv-mobility.app:// address."""
 
@@ -56,6 +98,7 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._verifier = ""
         self._url = ""
+        self._data: dict[str, Any] = {}
 
     def _new_link(self) -> None:
         self._verifier, challenge = generate_pkce()
@@ -109,7 +152,8 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
                         self._get_reauth_entry(), data_updates=data
                     )
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(title=f"DKV {username}", data=data)
+                self._data = data
+                return await self.async_step_cockpit()
         # a code is only valid with the link it came from: new link each time
         self._new_link()
         return self.async_show_form(
@@ -117,6 +161,36 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema({vol.Required(FIELD): str}),
             description_placeholders={"login_url": self._url, "details": details},
             errors=errors,
+        )
+
+    async def async_step_cockpit(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Optional: cockpit login right after, same browser (no password)."""
+        errors: dict[str, str] = {}
+        details = ""
+        if user_input is not None:
+            raw = (user_input.get(FIELD) or "").strip()
+            if not raw:
+                return self._create()
+            try:
+                self._data[CONF_COCKPIT_TOKEN] = await _cockpit_exchange(
+                    self.hass, raw, self._verifier
+                )
+                return self._create()
+            except DkvError as err:
+                errors["base"], details = _cockpit_error(err)
+        self._verifier, url = _cockpit_link()
+        return self.async_show_form(
+            step_id="cockpit",
+            data_schema=vol.Schema({vol.Optional(FIELD): str}),
+            description_placeholders={"login_url": url, "details": details},
+            errors=errors,
+        )
+
+    def _create(self) -> ConfigFlowResult:
+        return self.async_create_entry(
+            title=f"DKV {self._data[CONF_USERNAME]}", data=self._data
         )
 
     @staticmethod
@@ -162,33 +236,14 @@ class DkvOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         details = ""
         if user_input is not None:
-            client = DkvClient(
-                async_get_clientsession(self.hass),
-                "",
-                client_id=COCKPIT_CLIENT_ID,
-                redirect_uri=COCKPIT_REDIRECT_URI,
-            )
             try:
-                kind, value = parse_login_input(user_input[FIELD], COCKPIT_REDIRECT_URI)
-                if kind == "refresh_token":
-                    client.refresh_token = value
-                    await client.refresh()
-                else:
-                    await client.exchange_code(value, self._verifier)
-            except DkvWrongUrl:
-                errors["base"] = "wrong_url_cockpit"
-            except DkvAuthError as err:
-                errors["base"] = "invalid_code"
-                details = str(err)
-            except DkvBlockedError:
-                errors["base"] = "blocked"
+                token = await _cockpit_exchange(self.hass, user_input[FIELD], self._verifier)
             except DkvError as err:
-                errors["base"] = "cannot_connect"
-                details = str(err)
+                errors["base"], details = _cockpit_error(err)
             else:
                 self.hass.config_entries.async_update_entry(
                     self.config_entry,
-                    data={**self.config_entry.data, CONF_COCKPIT_TOKEN: client.refresh_token},
+                    data={**self.config_entry.data, CONF_COCKPIT_TOKEN: token},
                 )
                 return self.async_create_entry(
                     data={
@@ -196,17 +251,10 @@ class DkvOptionsFlow(OptionsFlow):
                         "cockpit_login_at": datetime.now(timezone.utc).isoformat(),
                     }
                 )
-        self._verifier, challenge = generate_pkce()
-        self._url = build_authorize_url(
-            secrets.token_urlsafe(16),
-            challenge,
-            client_id=COCKPIT_CLIENT_ID,
-            redirect_uri=COCKPIT_REDIRECT_URI,
-            scope=COCKPIT_SCOPE,
-        )
+        self._verifier, url = _cockpit_link()
         return self.async_show_form(
             step_id="cockpit",
             data_schema=vol.Schema({vol.Required(FIELD): str}),
-            description_placeholders={"login_url": self._url, "details": details},
+            description_placeholders={"login_url": url, "details": details},
             errors=errors,
         )
