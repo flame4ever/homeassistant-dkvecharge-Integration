@@ -147,6 +147,11 @@ def _sum_12(c: DkvCoordinator, key: str) -> float | None:
     return round(sum(r["amount"] for r in rows), 2)
 
 
+def _home_12(c: DkvCoordinator) -> int | None:
+    rows = (c.data or {}).get("tx_home_monthly")
+    return sum(r["count"] for r in rows) if rows else None
+
+
 def _dist(c: DkvCoordinator, kind: str) -> int | None:
     summary = (c.data or {}).get("tx_distance")
     return summary[kind] if summary else None
@@ -155,6 +160,8 @@ def _dist(c: DkvCoordinator, kind: str) -> int | None:
 def _dist_attrs(c: DkvCoordinator, kind: str) -> dict[str, Any]:
     summary = (c.data or {}).get("tx_distance") or {}
     return {
+        "share_percent": (summary.get("share") or {}).get(kind),
+        "total_sessions": summary.get("total"),
         "limit_km": c.distance_km,
         "home_position": c.home_source,
         "unknown_distance": summary.get("unknown"),
@@ -367,6 +374,18 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
         attrs_fn=lambda c: {"monthly": (c.data or {}).get("tx_public_monthly") or []},
     ),
     DkvSensorDescription(
+        key="home_sessions_12_months",
+        icon="mdi:home-lightning-bolt",
+        value_fn=lambda c: _home_12(c),
+        attrs_fn=lambda c: {
+            "share_percent": (((c.data or {}).get("tx_distance") or {}).get("share") or {}).get("home"),
+            "total_sessions": ((c.data or {}).get("tx_distance") or {}).get("total"),
+            "monthly": {
+                r["month"]: r["count"] for r in (c.data or {}).get("tx_home_monthly") or []
+            },
+        },
+    ),
+    DkvSensorDescription(
         key="public_far_12_months",
         icon="mdi:map-marker-distance",
         value_fn=lambda c: _dist(c, "far"),
@@ -405,6 +424,7 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
 _CARD_KEYS = {
     "charge_card", "last_public_charge", "last_card_home_charge",
     "public_amount_12_months", "public_far_12_months", "public_near_12_months",
+    "home_sessions_12_months",
     *(
         f"{prefix}_{w}_{p}"
         for prefix in ("public", "card_home")

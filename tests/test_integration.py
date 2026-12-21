@@ -251,6 +251,9 @@ async def test_public_transactions(hass: HomeAssistant, aioclient_mock):
     assert st("sensor.dkv_ladekarte_home_energy_this_month") == "20.0"
     assert st("sensor.dkv_ladekarte_public_more_than_50_km_away_12_months") == "1"
     assert st("sensor.dkv_ladekarte_public_within_50_km_12_months") == "1"
+    assert st("sensor.dkv_ladekarte_home_sessions_12_months") == "1"
+    far = hass.states.get("sensor.dkv_ladekarte_public_more_than_50_km_away_12_months")
+    assert far.attributes["share_percent"] == 33.3
     monthly = hass.states.get("sensor.dkv_wallbox_reimbursement_last_12_months").attributes["monthly"]
     assert len(monthly) == 12 and monthly[-1]["amount"] == 6.47
     assert st("sensor.dkv_ladekarte_home_reimbursement_this_month") == "6.47"

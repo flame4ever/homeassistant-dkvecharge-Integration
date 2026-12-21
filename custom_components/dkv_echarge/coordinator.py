@@ -179,6 +179,7 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             pos = self.geocoder.get(Geocoder.key(s.street, s.city, s.country))
             s.distance_km = round(haversine_km(home, pos), 1) if pos else None
         data["tx_distance"] = distance_summary(public, self.distance_km, dt_util.now().date())
+        _add_shares(data)
 
     async def _update_cockpit(self, data: dict[str, Any], now) -> None:
         """Charging history via the web cockpit login (optional)."""
@@ -312,3 +313,18 @@ def distance_summary(sessions: list[Session], limit_km: float, today) -> dict[st
         )
     result["sessions"] = result["sessions"][::-1]
     return result
+
+
+def _add_shares(data: dict[str, Any]) -> None:
+    """Share of home / near / far sessions in all sessions of 12 months."""
+    summary = data.get("tx_distance")
+    if not summary:
+        return
+    home = sum(r["count"] for r in data.get("tx_home_monthly") or [])
+    summary["home"] = home
+    total = home + summary["far"] + summary["near"]
+    summary["total"] = total
+    summary["share"] = {
+        kind: round(summary[kind] / total * 100, 1) if total else None
+        for kind in ("home", "far", "near")
+    }

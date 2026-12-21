@@ -47,6 +47,27 @@ content: |
   | **Summe** | | | **{{ states('sensor.dkv_wallbox_erstattung_letzte_12_monate') }} €** |
 ```
 
+## Wo geladen: zuhause, bis 50 km, über 50 km (mit Anteil in %)
+
+```yaml
+type: grid
+columns: 3
+square: false
+cards:
+  - type: tile
+    entity: sensor.dkv_ladekarte_zuhause_ladungen_12_monate
+    name: Zuhause
+    state_content: [state, share_percent]
+  - type: tile
+    entity: sensor.dkv_ladekarte_offentlich_bis_50_km_entfernt_12_monate
+    name: Bis 50 km
+    state_content: [state, share_percent]
+  - type: tile
+    entity: sensor.dkv_ladekarte_offentlich_uber_50_km_entfernt_12_monate
+    name: Über 50 km
+    state_content: [state, share_percent]
+```
+
 ## Öffentlich geladen: weit weg und in der Nähe
 
 ```yaml

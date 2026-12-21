@@ -202,6 +202,9 @@
       "public_near_12_months": {
         "name": "Public within {km} km (12 months)"
       },
+      "home_sessions_12_months": {
+        "name": "Home sessions (12 months)"
+      },
       "connection": {
         "name": "Connection to DKV"
       }
