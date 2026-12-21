@@ -3,17 +3,34 @@
     "step": {
       "user": {
         "title": "DKV-Anmeldung",
+        "description": "Wie möchtest du dich anmelden?\n\n**Wie in der DKV-App:** Du meldest dich ganz normal im Browser an, danach geht es hier von selbst weiter. Dafür muss auf diesem Windows-PC einmal der kleine Helfer installiert sein (Datei `install.cmd` im Ordner `tools/windows` des GitHub-Projekts herunterladen und doppelklicken).\n\n**Mit F12:** Ohne Helfer, dafür kopierst du die Anmeldeadresse einmal von Hand aus den Entwicklerwerkzeugen.",
+        "menu_options": {
+          "auto": "Anmelden wie in der DKV-App (mit Windows-Helfer)",
+          "manual": "Anmelden mit F12 (ohne Helfer)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut bei DKV anmelden",
+        "description": "Die Anmeldung bei DKV ist abgelaufen. Bitte einmal neu anmelden.\n\n**Wie in der DKV-App:** normal im Browser anmelden, es geht von selbst weiter (Windows-Helfer nötig).\n\n**Mit F12:** ohne Helfer, Adresse von Hand kopieren.",
+        "menu_options": {
+          "auto": "Anmelden wie in der DKV-App (mit Windows-Helfer)",
+          "manual": "Anmelden mit F12 (ohne Helfer)"
+        }
+      },
+      "manual": {
+        "title": "DKV-Anmeldung (F12)",
         "description": "Du meldest dich einmal selbst im Browser bei DKV an und gibst Home Assistant danach den Anmelde-Code. Dein Passwort sieht Home Assistant nie. Du brauchst einen PC (Chrome, Edge oder Firefox). Dieses Fenster offen lassen.\n\n**1.** Ein privates Browserfenster öffnen (Strg+Umschalt+N, Firefox: Strg+Umschalt+P).\n**2.** Darin **F12** drücken → Reiter **Netzwerk** → Häkchen **Protokoll beibehalten** setzen. *Erst danach anmelden!*\n**3.** Diesen Link mit Rechtsklick kopieren und im privaten Fenster öffnen: [DKV-Anmeldung]({login_url}). Nur dieser Link funktioniert, nicht die normale DKV-Webseite.\n**4.** Mit E-Mail, Passwort und ggf. Einmalcode anmelden. Danach passiert scheinbar nichts. **Das ist richtig.** Fragt der Browser „DKV-App öffnen?“: Abbrechen.\n**5.** Im Netzwerk-Reiter ins Filterfeld `authen` tippen und den **letzten** Eintrag `authenticate?…` mit Status **302** anklicken.\n**6.** Unter **Antwortheader** den ganzen Wert von **Location** kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?`).\n**7.** **Sofort** unten einfügen und OK klicken. Der Code gilt nur ca. 1 Minute.\n\n🔒 Diese Adresse ist ein Anmeldeschlüssel: nur hier einfügen, nie in Chats oder Foren.",
         "data": {
           "redirect_url": "Weiterleitungs-Adresse oder Code"
         }
       },
-      "reauth_confirm": {
-        "title": "Erneut bei DKV anmelden",
-        "description": "Die Anmeldung bei DKV ist abgelaufen. Bitte einmal neu anmelden, genau wie bei der Einrichtung.\n\nDu meldest dich einmal selbst im Browser bei DKV an und gibst Home Assistant danach den Anmelde-Code. Dein Passwort sieht Home Assistant nie. Du brauchst einen PC (Chrome, Edge oder Firefox). Dieses Fenster offen lassen.\n\n**1.** Ein privates Browserfenster öffnen (Strg+Umschalt+N, Firefox: Strg+Umschalt+P).\n**2.** Darin **F12** drücken → Reiter **Netzwerk** → Häkchen **Protokoll beibehalten** setzen. *Erst danach anmelden!*\n**3.** Diesen Link mit Rechtsklick kopieren und im privaten Fenster öffnen: [DKV-Anmeldung]({login_url}). Nur dieser Link funktioniert, nicht die normale DKV-Webseite.\n**4.** Mit E-Mail, Passwort und ggf. Einmalcode anmelden. Danach passiert scheinbar nichts. **Das ist richtig.** Fragt der Browser „DKV-App öffnen?“: Abbrechen.\n**5.** Im Netzwerk-Reiter ins Filterfeld `authen` tippen und den **letzten** Eintrag `authenticate?…` mit Status **302** anklicken.\n**6.** Unter **Antwortheader** den ganzen Wert von **Location** kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?`).\n**7.** **Sofort** unten einfügen und OK klicken. Der Code gilt nur ca. 1 Minute.\n\n🔒 Diese Adresse ist ein Anmeldeschlüssel: nur hier einfügen, nie in Chats oder Foren.",
-        "data": {
-          "redirect_url": "Weiterleitungs-Adresse oder Code"
-        }
+      "auto": {
+        "title": "Bei DKV anmelden",
+        "description": "Klicke auf **Weiter**. Es öffnet sich die DKV-Anmeldung in einem neuen Tab. Melde dich dort mit E-Mail, Passwort und ggf. Einmalcode an.\n\nFragt der Browser danach „**DKV eCharge Home Assistant öffnen?**“, klicke auf **Öffnen** (am besten mit Häkchen „Immer erlauben“). Es öffnet sich eine Seite „Anmeldung erfolgreich“, und dieses Fenster macht von selbst weiter.\n\nPassiert nach der Anmeldung nichts, ist der Helfer nicht installiert. Dann schließe den Tab und wähle „Anmelden mit F12“."
+      },
+      "auto_failed": {
+        "title": "Anmeldung fehlgeschlagen",
+        "description": "DKV hat die Anmeldung nicht angenommen ({details}). Klicke auf **Absenden**, um es noch einmal zu versuchen."
       }
     },
     "error": {
@@ -27,6 +44,9 @@
       "already_configured": "Dieses DKV-Konto ist schon eingerichtet.",
       "reauth_successful": "Anmeldung erneuert.",
       "wrong_account": "Das ist ein anderes DKV-Konto."
+    },
+    "progress": {
+      "auto": "Melde dich im neuen Tab bei DKV an. Danach geht es hier von selbst weiter."
     }
   },
   "options": {

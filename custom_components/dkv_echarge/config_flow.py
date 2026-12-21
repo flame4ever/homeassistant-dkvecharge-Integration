@@ -18,6 +18,9 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.network import NoURLAvailableError, get_url
+
+from . import login_view
 
 from .api import (
     DkvAuthError,
@@ -102,13 +105,15 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
         self._verifier = ""
         self._url = ""
         self._data: dict[str, Any] = {}
+        self._error = ""
+        self._client: DkvClient | None = None
 
     def _new_link(self) -> None:
         self._verifier, challenge = generate_pkce()
         self._url = build_authorize_url(secrets.token_urlsafe(16), challenge)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return await self._login("user", user_input)
+        return self.async_show_menu(step_id="user", menu_options=["auto", "manual"])
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         return await self.async_step_reauth_confirm()
@@ -116,7 +121,50 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reauth_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        return await self._login("reauth_confirm", user_input)
+        return self.async_show_menu(step_id="reauth_confirm", menu_options=["auto", "manual"])
+
+    async def async_step_manual(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._login("manual", user_input)
+
+    # -- login like the app (browser returns to Home Assistant) ----------
+
+    async def async_step_auto(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is None:
+            try:
+                base = get_url(self.hass, prefer_external=False, allow_ip=True)
+            except NoURLAvailableError:
+                return await self.async_step_manual()
+            self._verifier, challenge = generate_pkce()
+            state = login_view.make_state(base)
+            login_view.register(self.hass, state, self.flow_id)
+            url = build_authorize_url(state, challenge, prompt=None)
+            return self.async_external_step(step_id="auto", url=url)
+        login_view.forget(self.hass, self.flow_id)
+        client = DkvClient(async_get_clientsession(self.hass), "")
+        try:
+            await client.exchange_code(user_input["code"], self._verifier)
+        except DkvError as err:
+            _LOGGER.warning("Login fehlgeschlagen: %s", err)
+            self._error = str(err)
+            return self.async_external_step_done(next_step_id="auto_failed")
+        self._client = client
+        return self.async_external_step_done(next_step_id="auto_done")
+
+    async def async_step_auto_failed(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        if user_input is not None:
+            return await self.async_step_auto()
+        return self.async_show_form(
+            step_id="auto_failed",
+            data_schema=vol.Schema({}),
+            description_placeholders={"details": self._error},
+        )
+
+    async def async_step_auto_done(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        return await self._finish(self._client)
 
     async def _login(self, step: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -142,21 +190,7 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "cannot_connect"
                 details = str(err)
             else:
-                username = (
-                    client.claims.get("preferred_username")
-                    or client.claims.get("email")
-                    or client.claims.get("sub")
-                )
-                data = {CONF_REFRESH_TOKEN: client.refresh_token, CONF_USERNAME: username}
-                await self.async_set_unique_id(str(username).lower())
-                if self.source == "reauth":
-                    self._abort_if_unique_id_mismatch(reason="wrong_account")
-                    return self.async_update_reload_and_abort(
-                        self._get_reauth_entry(), data_updates=data
-                    )
-                self._abort_if_unique_id_configured()
-                self._data = data
-                return self._create()
+                return await self._finish(client)
         # a code is only valid with the link it came from: new link each time
         self._new_link()
         return self.async_show_form(
@@ -165,6 +199,23 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"login_url": self._url, "details": details},
             errors=errors,
         )
+
+    async def _finish(self, client: DkvClient) -> ConfigFlowResult:
+        username = (
+            client.claims.get("preferred_username")
+            or client.claims.get("email")
+            or client.claims.get("sub")
+        )
+        data = {CONF_REFRESH_TOKEN: client.refresh_token, CONF_USERNAME: username}
+        await self.async_set_unique_id(str(username).lower())
+        if self.source == "reauth":
+            self._abort_if_unique_id_mismatch(reason="wrong_account")
+            return self.async_update_reload_and_abort(
+                self._get_reauth_entry(), data_updates=data
+            )
+        self._abort_if_unique_id_configured()
+        self._data = data
+        return self._create()
 
     def _create(self) -> ConfigFlowResult:
         return self.async_create_entry(

@@ -32,6 +32,8 @@ def _mock(aioclient_mock, cp=CHARGE_POINTS, refresh="eyJnew.r.t"):
 async def test_config_flow(hass: HomeAssistant, aioclient_mock):
     _mock(aioclient_mock)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manual"})
     assert result["type"] is FlowResultType.FORM
     assert "client_id=dkv-app" in result["description_placeholders"]["login_url"]
     with patch("custom_components.dkv_echarge.async_setup_entry", return_value=True):
@@ -45,6 +47,8 @@ async def test_config_flow(hass: HomeAssistant, aioclient_mock):
 
 async def test_wrong_url_error(hass: HomeAssistant, aioclient_mock):
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manual"})
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"redirect_url": "https://my.dkv-mobility.com/dashboard?code=x"})
     assert result["errors"] == {"base": "wrong_url"}
@@ -293,3 +297,32 @@ async def test_dashboard(hass: HomeAssistant, aioclient_mock):
                 Template(card["content"], hass).async_render()
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert URL_PATH not in hass.data[LOVELACE_DATA].dashboards
+
+
+async def test_config_flow_like_app(hass: HomeAssistant, aioclient_mock, hass_client_no_auth):
+    """Browser returns via the Windows helper to the login view."""
+    from urllib.parse import parse_qs, urlparse
+
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.dkv_echarge.login_view import LOGIN_PATH
+
+    assert await async_setup_component(hass, "http", {})
+    hass.config.internal_url = "http://192.168.1.224:8123"
+    _mock(aioclient_mock)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "auto"})
+    assert result["type"] is FlowResultType.EXTERNAL_STEP
+    query = parse_qs(urlparse(result["url"]).query)
+    assert "prompt" not in query
+    state = query["state"][0]
+    assert state.startswith("ha1.")
+    client = await hass_client_no_auth()
+    with patch("custom_components.dkv_echarge.async_setup_entry", return_value=True):
+        resp = await client.get(LOGIN_PATH, params={"state": "wrong", "code": "x"})
+        assert "nicht zugeordnet" in await resp.text()
+        resp = await client.get(LOGIN_PATH, params={"state": state, "session_state": "s", "code": "abc.def"})
+        assert "erfolgreich" in await resp.text()
+        result = await hass.config_entries.flow.async_configure(result["flow_id"])
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["refresh_token"] == "eyJnew.r.t"

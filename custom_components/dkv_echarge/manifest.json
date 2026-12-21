@@ -1,14 +1,15 @@
 {
   "domain": "dkv_echarge",
   "name": "DKV eCharge",
+  "after_dependencies": ["frontend", "lovelace"],
   "codeowners": ["@flame4ever"],
   "config_flow": true,
-  "after_dependencies": ["frontend", "lovelace"],
+  "dependencies": ["http"],
   "documentation": "https://github.com/flame4ever/homeassistant-dkvecharge-Integration",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/flame4ever/homeassistant-dkvecharge-Integration/issues",
   "loggers": ["custom_components.dkv_echarge"],
   "requirements": [],
-  "version": "0.8.0"
+  "version": "0.9.0"
 }

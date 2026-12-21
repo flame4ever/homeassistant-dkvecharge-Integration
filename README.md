@@ -110,6 +110,15 @@ Anmeldungen von Servern abweist. Deshalb meldest **du** dich einmal in deinem
 Browser an und gibst Home Assistant danach den „Schlüssel“ (einen Code). Das
 musst du nur **einmal** machen. Danach bleibt die Integration angemeldet.
 
+### Am einfachsten: Anmelden wie in der DKV-App (Windows)
+
+1. Einmalig den **Anmelde-Helfer** installieren, siehe [tools/windows](tools/windows/README.md).
+2. In Home Assistant **DKV eCharge** hinzufügen und **„Anmelden wie in der DKV-App“** wählen.
+3. Auf **Weiter** klicken, im neuen Tab normal bei DKV anmelden (E-Mail, Passwort, ggf. Einmalcode).
+4. Fragt der Browser „DKV eCharge Home Assistant öffnen?“: **Öffnen**. Fertig, Home Assistant macht von selbst weiter.
+
+Ohne Helfer (oder auf Mac/Linux) geht es mit F12 wie in Teil A.
+
 ### Teil A: Anmeldung (einmal mit F12)
 
 1. Home Assistant **am PC** im Browser öffnen: **Einstellungen → Geräte &

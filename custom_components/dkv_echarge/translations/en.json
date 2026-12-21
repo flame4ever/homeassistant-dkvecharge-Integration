@@ -3,17 +3,34 @@
     "step": {
       "user": {
         "title": "DKV login",
+        "description": "How do you want to log in?\n\n**Like the DKV app:** log in normally in your browser and the setup continues by itself. Requires the small helper on this Windows PC (download `install.cmd` from the `tools/windows` folder of the GitHub project and double-click it).\n\n**With F12:** no helper, you copy the login address from the developer tools once.",
+        "menu_options": {
+          "auto": "Log in like the DKV app (with Windows helper)",
+          "manual": "Log in with F12 (no helper)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in to DKV again",
+        "description": "The DKV login has expired. Please log in again.\n\n**Like the DKV app:** log in normally, it continues by itself (Windows helper required).\n\n**With F12:** no helper, copy the address by hand.",
+        "menu_options": {
+          "auto": "Log in like the DKV app (with Windows helper)",
+          "manual": "Log in with F12 (no helper)"
+        }
+      },
+      "manual": {
+        "title": "DKV login (F12)",
         "description": "You log in to DKV yourself in your browser once and then give Home Assistant the login code. Home Assistant never sees your password. You need a computer (Chrome, Edge or Firefox). Keep this window open.\n\n**1.** Open a private browser window (Ctrl+Shift+N, Firefox: Ctrl+Shift+P).\n**2.** In it press **F12** → **Network** tab → tick **Preserve log**. *Only then log in!*\n**3.** Right-click this link, copy it and open it in the private window: [DKV login]({login_url}). Only this link works, not the normal DKV website.\n**4.** Log in with e-mail, password and the one-time code if asked. Afterwards nothing seems to happen. **That is expected.** If the browser asks to open the DKV app: Cancel.\n**5.** Type `authen` into the Network filter and click the **last** `authenticate?…` entry with status **302**.\n**6.** Under **Response Headers** copy the whole value of **Location** (starts with `com.dkv-mobility.app://oauth2redirect?`).\n**7.** Paste it below **right away** and click OK. The code is valid for about 1 minute only.\n\n🔒 This address is a login key: paste it here only, never into chats or forums.",
         "data": {
           "redirect_url": "Redirect address or code"
         }
       },
-      "reauth_confirm": {
-        "title": "Log in to DKV again",
-        "description": "Your DKV login has expired. Please log in once more, exactly as during setup.\n\nYou log in to DKV yourself in your browser once and then give Home Assistant the login code. Home Assistant never sees your password. You need a computer (Chrome, Edge or Firefox). Keep this window open.\n\n**1.** Open a private browser window (Ctrl+Shift+N, Firefox: Ctrl+Shift+P).\n**2.** In it press **F12** → **Network** tab → tick **Preserve log**. *Only then log in!*\n**3.** Right-click this link, copy it and open it in the private window: [DKV login]({login_url}). Only this link works, not the normal DKV website.\n**4.** Log in with e-mail, password and the one-time code if asked. Afterwards nothing seems to happen. **That is expected.** If the browser asks to open the DKV app: Cancel.\n**5.** Type `authen` into the Network filter and click the **last** `authenticate?…` entry with status **302**.\n**6.** Under **Response Headers** copy the whole value of **Location** (starts with `com.dkv-mobility.app://oauth2redirect?`).\n**7.** Paste it below **right away** and click OK. The code is valid for about 1 minute only.\n\n🔒 This address is a login key: paste it here only, never into chats or forums.",
-        "data": {
-          "redirect_url": "Redirect address or code"
-        }
+      "auto": {
+        "title": "Log in to DKV",
+        "description": "Click **Next**. The DKV login opens in a new tab. Log in with e-mail, password and one-time code if asked.\n\nIf the browser then asks to **open DKV eCharge Home Assistant**, click **Open** (ideally tick \"always allow\"). A page \"Login successful\" opens and this dialog continues by itself.\n\nIf nothing happens after the login, the helper is not installed. Close the tab and choose \"Log in with F12\"."
+      },
+      "auto_failed": {
+        "title": "Login failed",
+        "description": "DKV did not accept the login ({details}). Click **Submit** to try again."
       }
     },
     "error": {
@@ -27,6 +44,9 @@
       "already_configured": "This DKV account is already set up.",
       "reauth_successful": "Login renewed.",
       "wrong_account": "That is a different DKV account."
+    },
+    "progress": {
+      "auto": "Log in to DKV in the new tab. This dialog continues by itself afterwards."
     }
   },
   "options": {
