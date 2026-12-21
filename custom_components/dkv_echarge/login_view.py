@@ -30,10 +30,14 @@ def make_state(base_url: str) -> str:
     return f"ha1.{encoded}.{secrets.token_urlsafe(16)}"
 
 
-def register(hass: HomeAssistant, state: str, flow_id: str) -> None:
-    if not hass.data.get(VIEW_REGISTERED):
+def ensure_view(hass: HomeAssistant) -> None:
+    if not hass.data.get(VIEW_REGISTERED) and getattr(hass, "http", None):
         hass.http.register_view(DkvLoginView())
         hass.data[VIEW_REGISTERED] = True
+
+
+def register(hass: HomeAssistant, state: str, flow_id: str) -> None:
+    ensure_view(hass)
     hass.data.setdefault(PENDING, {})[state] = flow_id
 
 

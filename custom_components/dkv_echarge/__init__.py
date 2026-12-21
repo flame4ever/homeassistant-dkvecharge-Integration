@@ -5,10 +5,11 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from . import dashboard
+from . import dashboard, login_view
 from .api import DkvClient
 from .const import (
     COCKPIT_CLIENT_ID,
@@ -25,6 +26,14 @@ from .coordinator import DkvCoordinator
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
 
 type DkvConfigEntry = ConfigEntry[DkvCoordinator]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Return path for the app-like login (works across restarts)."""
+    login_view.ensure_view(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: DkvConfigEntry) -> bool:
