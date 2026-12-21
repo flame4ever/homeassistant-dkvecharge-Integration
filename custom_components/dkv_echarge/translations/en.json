@@ -31,12 +31,33 @@
   "options": {
     "step": {
       "init": {
+        "title": "DKV eCharge",
+        "menu_options": {
+          "settings": "Polling intervals",
+          "cockpit": "Cockpit login (charging history)"
+        }
+      },
+      "settings": {
         "title": "Polling",
         "data": {
           "scan_interval": "Wallbox status interval (seconds)",
-          "history_interval": "Charging history interval (minutes)"
+          "history_interval": "Service card interval (minutes)"
+        }
+      },
+      "cockpit": {
+        "title": "DKV cockpit login",
+        "description": "Optional: second login for the DKV web cockpit, which provides the full DKV charging history. DKV does not allow a permanent login here; it lasts as long as your cockpit session. When it expires, HA reports it under Repairs and everything else keeps working.\n\n1. Open this link, ideally in a private window: [DKV cockpit login]({login_url}).\n2. Log in, enter the one-time code if asked.\n3. You land on a page with a short error (\"Unable to find ...\"). That is expected. Copy the full address from the address bar (starts with `https://my.dkv-mobility.com/auth/callback?`) and paste it below right away.",
+        "data": {
+          "redirect_url": "Address from the address bar"
         }
       }
+    },
+    "error": {
+      "invalid_code": "DKV rejected the code ({details}). A code is valid for about 60 seconds and only with the link shown above RIGHT NOW: click the link again, log in, paste the address immediately.",
+      "blocked": "DKV rejected the request (403). Please try again later.",
+      "cannot_connect": "Could not reach DKV ({details}).",
+      "wrong_url": "That is not the DKV app address. Use the link from this dialog (not the DKV website) and paste the Location header starting with com.dkv-mobility.app://.",
+      "wrong_url_cockpit": "Wrong address. It must start with https://my.dkv-mobility.com/auth/callback?. Use the link from this dialog."
     }
   },
   "entity": {
@@ -118,8 +139,14 @@
     },
     "button": {
       "refresh": {
-        "name": "Reload charging history"
+        "name": "Reload data"
       }
+    }
+  },
+  "issues": {
+    "cockpit_expired": {
+      "title": "DKV cockpit login expired",
+      "description": "The DKV charging history is no longer fetched. Go to Devices & services → DKV eCharge → Configure → Cockpit login and log in again. Status and reimbursement keep working."
     }
   }
 }

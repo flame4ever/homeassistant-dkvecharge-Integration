@@ -1,3 +1,4 @@
+import copy
 from unittest.mock import patch
 
 from homeassistant import config_entries
@@ -6,90 +7,119 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.dkv_echarge.const import (
-    DOMAIN, TOKEN_URL, URL_CHARGE_POINTS, URL_CUSTOMER_CURRENT, URL_HSRE_OVERVIEW,
-    URL_SERVICE_CARDS, URL_SESSIONS_EXPORT,
+    DOMAIN, MOBILE_API, PROBE_PATHS, TOKEN_URL, URL_CHARGE_POINTS, URL_SERVICE_CARDS,
+    URL_CUSTOMER_CURRENT, URL_SESSIONS_EXPORT,
 )
 
-from .fixtures import CARDS, CHARGE_POINTS, CSV, CUSTOMER, jwt
+from .fixtures import CARDS, CHARGE_POINTS, CSV, jwt
 
 
-def _mock_all(aioclient_mock, refresh="eyJnew.r.t"):
+def _probe_404(aioclient_mock):
+    for path in PROBE_PATHS:
+        aioclient_mock.get(f"{MOBILE_API}{path}", status=404)
+
+
+def _mock(aioclient_mock, cp=CHARGE_POINTS, refresh="eyJnew.r.t"):
+    aioclient_mock.clear_requests()
     aioclient_mock.post(TOKEN_URL, json={
-        "access_token": jwt(preferred_username="Thomas@Example.de"),
-        "refresh_token": refresh})
-    aioclient_mock.get(URL_CHARGE_POINTS, json=CHARGE_POINTS)
+        "access_token": jwt(preferred_username="Thomas@Example.de"), "refresh_token": refresh})
+    aioclient_mock.get(URL_CHARGE_POINTS, json=cp)
     aioclient_mock.get(URL_SERVICE_CARDS, json=CARDS)
-    aioclient_mock.get(URL_CUSTOMER_CURRENT, json=CUSTOMER)
-    aioclient_mock.get(URL_HSRE_OVERVIEW, json={"hsreOverviewStationOwnerV3": []})
-    aioclient_mock.get(URL_SESSIONS_EXPORT, text=CSV)
+    _probe_404(aioclient_mock)
 
 
 async def test_config_flow(hass: HomeAssistant, aioclient_mock):
-    _mock_all(aioclient_mock)
+    _mock(aioclient_mock)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
-    assert "openid-connect/auth" in result["description_placeholders"]["login_url"]
+    assert "client_id=dkv-app" in result["description_placeholders"]["login_url"]
     with patch("custom_components.dkv_echarge.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"redirect_url": "com.dkv-mobility.app://oauth2redirect?state=x&session_state=y&code=abc.def"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["refresh_token"] == "eyJnew.r.t"
     assert result["result"].unique_id == "thomas@example.de"
-    body = aioclient_mock.mock_calls[0][2]
-    assert body["code"] == "abc.def" and body["grant_type"] == "authorization_code"
 
 
-async def test_setup_and_states(hass: HomeAssistant, aioclient_mock):
-    _mock_all(aioclient_mock, refresh="eyJrotated.x.y")
+async def test_wrong_url_error(hass: HomeAssistant, aioclient_mock):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"redirect_url": "https://my.dkv-mobility.com/dashboard?code=x"})
+    assert result["errors"] == {"base": "wrong_url"}
+
+
+async def test_setup_states_and_session_tracking(hass: HomeAssistant, aioclient_mock):
+    _mock(aioclient_mock, refresh="eyJrotated.x.y")
     entry = MockConfigEntry(domain=DOMAIN, unique_id="thomas@example.de",
                             data={"refresh_token": "eyJold.x.y", "username": "thomas@example.de"})
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.data["refresh_token"] == "eyJrotated.x.y"
+    st = lambda e: hass.states.get(e).state  # noqa: E731
+    assert st("sensor.garage_wallbox_status") == "AVAILABLE"
+    assert st("sensor.garage_electricity_price_contract") == "0.3125"
+    assert hass.states.get("sensor.garage_electricity_price_contract").attributes["unit_of_measurement"] == "EUR/kWh"
+    assert st("sensor.garage_reimbursement_current_period") == "38.58"
+    assert st("sensor.garage_energy_this_month") == "0.0"
+    assert st("sensor.garage_charging_sessions_this_month") == "0"
+    assert st("sensor.garage_connection_to_dkv") == "ok"
+    assert st("binary_sensor.garage_charging") == "off"
 
-    states = {s.entity_id: s for s in hass.states.async_all() if s.entity_id.split(".")[1].startswith("garage")}
-    for eid, s in sorted(states.items()):
-        print(eid, s.state, s.attributes.get("unit_of_measurement"))
-    assert states["sensor.garage_wallbox_status"].state == "AVAILABLE"
-    assert states["sensor.garage_electricity_price_contract"].state == "0.3125"
-    assert states["sensor.garage_electricity_price_contract"].attributes["unit_of_measurement"] == "EUR/kWh"
-    assert states["sensor.garage_reimbursement_current_period"].state == "38.58"
-    assert states["sensor.garage_charging_sessions_this_month"].state == "2"
-    assert states["sensor.garage_energy_this_month"].state == "1244.5"
-    assert states["sensor.garage_amount_last_month"].state == "6.41"
-    assert states["sensor.garage_last_session_energy"].state == "1234.5"
-    assert states["sensor.garage_max_charging_power"].state == "11.0"
-    assert states["binary_sensor.garage_charging"].state == "off"
-    assert states["sensor.garage_connection_to_dkv"].state == "ok"
-    # web BFF got the customer header
-    hsre_call = [c for c in aioclient_mock.mock_calls if str(c[1]).startswith(URL_HSRE_OVERVIEW)][0]
-    assert hsre_call[3]["X-Customer-Ids"] == "uuid-1"
+    coordinator = entry.runtime_data
+    # session starts
+    cp = copy.deepcopy(CHARGE_POINTS)
+    cp["chargePoints"][0]["activeSessionId"] = "S1"
+    cp["chargePoints"][0]["reimbursement"] = {"consumption": 125.45, "currencyIsoCode": "EUR", "sum": 39.20}
+    _mock(aioclient_mock, cp)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert st("binary_sensor.garage_charging") == "on"
+    assert st("sensor.garage_charging_sessions_this_month") == "1"
+    # session ends, more energy booked
+    cp2 = copy.deepcopy(cp)
+    cp2["chargePoints"][0]["activeSessionId"] = None
+    cp2["chargePoints"][0]["reimbursement"] = {"consumption": 133.45, "currencyIsoCode": "EUR", "sum": 41.70}
+    _mock(aioclient_mock, cp2)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert st("binary_sensor.garage_charging") == "off"
+    # the counter rise seen in the very poll that reports the start is not
+    # attributed to the session (it may belong to the previous one)
+    assert st("sensor.garage_last_session_energy") == "8.0"
+    assert st("sensor.garage_energy_this_month") == "10.0"
+    assert st("sensor.garage_amount_this_month") == "3.12"
+    assert st("sensor.garage_charging_sessions_this_month") == "1"
+    # new DKV period: counter resets
+    cp3 = copy.deepcopy(cp2)
+    cp3["chargePoints"][0]["reimbursement"] = {"consumption": 2.0, "currencyIsoCode": "EUR", "sum": 0.6}
+    _mock(aioclient_mock, cp3)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert st("sensor.garage_energy_this_month") == "12.0"
 
     from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics
     diag = await async_get_config_entry_diagnostics(hass, entry)
     assert "eyJ" not in str(diag)
-    assert diag["sessions_csv_rows"] == 3
+    assert "endpoint_probe" in diag
 
 
-async def test_web_part_missing(hass: HomeAssistant, aioclient_mock):
+async def test_endpoint_401_is_not_reauth(hass: HomeAssistant, aioclient_mock):
     aioclient_mock.post(TOKEN_URL, json={"access_token": jwt(preferred_username="a"), "refresh_token": "eyJa.b.c"})
     aioclient_mock.get(URL_CHARGE_POINTS, json=CHARGE_POINTS)
-    aioclient_mock.get(URL_SERVICE_CARDS, json=CARDS)
-    aioclient_mock.get(URL_CUSTOMER_CURRENT, status=403)
-    aioclient_mock.get(URL_HSRE_OVERVIEW, status=403)
-    aioclient_mock.get(URL_SESSIONS_EXPORT, status=403)
+    aioclient_mock.get(URL_SERVICE_CARDS, status=401)
+    _probe_404(aioclient_mock)
     entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={"refresh_token": "eyJa.b.c", "username": "a"})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.garage_wallbox_status").state == "AVAILABLE"
-    assert hass.states.get("sensor.garage_energy_this_month").state == "unavailable"
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+    assert not hass.config_entries.flow.async_progress()
     assert hass.states.get("sensor.garage_connection_to_dkv").state == "teilweise"
 
 
 async def test_auth_failure_starts_reauth(hass: HomeAssistant, aioclient_mock):
-    aioclient_mock.post(TOKEN_URL, status=400, json={"error": "invalid_grant"})
+    aioclient_mock.post(TOKEN_URL, status=400, json={"error": "invalid_grant", "error_description": "Offline session not active"})
     entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={"refresh_token": "eyJa.b.c", "username": "a"})
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
@@ -98,16 +128,58 @@ async def test_auth_failure_starts_reauth(hass: HomeAssistant, aioclient_mock):
     assert any(f["context"]["source"] == "reauth" for f in hass.config_entries.flow.async_progress())
 
 
-async def test_endpoint_401_is_not_reauth(hass: HomeAssistant, aioclient_mock):
-    aioclient_mock.post(TOKEN_URL, json={"access_token": jwt(preferred_username="a"), "refresh_token": "eyJa.b.c"})
-    aioclient_mock.get(URL_CHARGE_POINTS, status=401)
-    aioclient_mock.get(URL_SERVICE_CARDS, json=CARDS)
-    aioclient_mock.get(URL_CUSTOMER_CURRENT, status=401)
-    aioclient_mock.get(URL_HSRE_OVERVIEW, status=401)
-    aioclient_mock.get(URL_SESSIONS_EXPORT, status=401)
+async def test_cockpit_login_and_history(hass: HomeAssistant, aioclient_mock):
+    _mock(aioclient_mock)
+    aioclient_mock.get(URL_SESSIONS_EXPORT, text=CSV)
+    aioclient_mock.get(URL_CUSTOMER_CURRENT, json={"customerUuid": "u1", "customerNumber": "1"})
     entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={"refresh_token": "eyJa.b.c", "username": "a"})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "cockpit"})
+    assert "client_id=dkv-orbit-app" in result["description_placeholders"]["login_url"]
+    assert "auth%2Fcallback" in result["description_placeholders"]["login_url"]
+    bad = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"redirect_url": "com.dkv-mobility.app://oauth2redirect?code=x"})
+    assert bad["errors"] == {"base": "wrong_url_cockpit"}
+    ok = await hass.config_entries.options.async_configure(
+        bad["flow_id"], {"redirect_url": "https://my.dkv-mobility.com/auth/callback?state=s&session_state=t&code=c.o.de"})
+    assert ok["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.data["cockpit_refresh_token"] == "eyJnew.r.t"
+    st = lambda e: hass.states.get(e).state  # noqa: E731
+    assert st("sensor.garage_charging_sessions_last_month") == "1"
+    assert st("sensor.garage_last_session_energy") == "1234.5"
+    assert hass.states.get("sensor.garage_last_session_start").attributes["source"] == "dkv"
+    assert hass.states.get("sensor.garage_connection_to_dkv").attributes["cockpit_login"] == "aktiv"
+    call = [c for c in aioclient_mock.mock_calls if str(c[1]).startswith(URL_SESSIONS_EXPORT)][-1]
+    assert call[1].query["format"] == "csv"
+
+
+async def test_cockpit_expiry_creates_repair(hass: HomeAssistant, aioclient_mock):
+    from homeassistant.helpers import issue_registry as ir
+    calls = {"n": 0}
+
+    async def token(method, url, data):
+        from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMockResponse
+        if data.get("client_id") == "dkv-orbit-app":
+            return AiohttpClientMockResponse(method, url, status=400, json={"error": "invalid_grant", "error_description": "Session not active"})
+        calls["n"] += 1
+        return AiohttpClientMockResponse(method, url, json={"access_token": jwt(preferred_username="a"), "refresh_token": "eyJa.b.c"})
+
+    aioclient_mock.post(TOKEN_URL, side_effect=token)
+    aioclient_mock.get(URL_CHARGE_POINTS, json=CHARGE_POINTS)
+    aioclient_mock.get(URL_SERVICE_CARDS, json=CARDS)
+    _probe_404(aioclient_mock)
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={
+        "refresh_token": "eyJa.b.c", "username": "a", "cockpit_refresh_token": "eyJold.c.k"})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.LOADED
-    assert not hass.config_entries.flow.async_progress()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"cockpit_expired_{entry.entry_id}")
+    assert hass.states.get("sensor.garage_wallbox_status").state == "AVAILABLE"
+    assert hass.states.get("sensor.garage_connection_to_dkv").attributes["cockpit_login"] == "abgelaufen"

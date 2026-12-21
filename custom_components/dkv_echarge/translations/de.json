@@ -31,12 +31,33 @@
   "options": {
     "step": {
       "init": {
+        "title": "DKV eCharge",
+        "menu_options": {
+          "settings": "Abfrage-Intervalle",
+          "cockpit": "Cockpit-Anmeldung (Ladehistorie)"
+        }
+      },
+      "settings": {
         "title": "Abfrage",
         "data": {
           "scan_interval": "Intervall Wallbox-Status (Sekunden)",
-          "history_interval": "Intervall Ladehistorie (Minuten)"
+          "history_interval": "Intervall Ladekarte (Minuten)"
+        }
+      },
+      "cockpit": {
+        "title": "DKV-Cockpit-Anmeldung",
+        "description": "Optional: zweite Anmeldung für das DKV-Cockpit. Darüber kommt die komplette Ladehistorie von DKV. DKV erlaubt dafür keine Daueranmeldung, sie hält so lange wie deine Cockpit-Sitzung. Läuft sie ab, meldet HA das unter Reparaturen, der Rest läuft weiter.\n\n1. Diesen Link öffnen, am besten im privaten Fenster: [DKV-Cockpit-Anmeldung]({login_url}).\n2. Anmelden, ggf. Einmalcode eingeben.\n3. Du landest auf einer Seite mit einer kurzen Fehlermeldung (\"Unable to find ...\"). Das ist richtig. Die komplette Adresse aus der Adresszeile kopieren (beginnt mit `https://my.dkv-mobility.com/auth/callback?`) und sofort unten einfügen.",
+        "data": {
+          "redirect_url": "Adresse aus der Adresszeile"
         }
       }
+    },
+    "error": {
+      "invalid_code": "DKV hat den Code abgelehnt ({details}). Der Code gilt nur ca. 60 Sekunden und nur zusammen mit dem Link, der GERADE oben steht: Link erneut anklicken, neu anmelden, Adresse sofort einfügen.",
+      "blocked": "DKV hat die Anfrage abgewiesen (403). Bitte später erneut versuchen.",
+      "cannot_connect": "DKV ist nicht erreichbar ({details}).",
+      "wrong_url": "Das ist nicht die Adresse der DKV-App. Bitte den Link aus diesem Dialog verwenden (nicht die DKV-Webseite) und den Location-Header mit com.dkv-mobility.app:// einfügen.",
+      "wrong_url_cockpit": "Das ist nicht die richtige Adresse. Sie muss mit https://my.dkv-mobility.com/auth/callback? beginnen. Bitte den Link aus diesem Dialog verwenden."
     }
   },
   "entity": {
@@ -118,8 +139,14 @@
     },
     "button": {
       "refresh": {
-        "name": "Ladehistorie neu laden"
+        "name": "Daten neu laden"
       }
+    }
+  },
+  "issues": {
+    "cockpit_expired": {
+      "title": "DKV-Cockpit-Anmeldung abgelaufen",
+      "description": "Die Ladehistorie von DKV wird nicht mehr abgerufen. Unter Geräte & Dienste → DKV eCharge → Konfigurieren → Cockpit-Anmeldung neu anmelden. Status und Erstattung laufen weiter."
     }
   }
 }

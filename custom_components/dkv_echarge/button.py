@@ -26,6 +26,5 @@ class DkvRefreshButton(DkvEntity, ButtonEntity):
         super().__init__(coordinator, "refresh")
 
     async def async_press(self) -> None:
-        self.coordinator.force_history = True
         self.coordinator._slow_at = None  # noqa: SLF001
         await self.coordinator.async_request_refresh()

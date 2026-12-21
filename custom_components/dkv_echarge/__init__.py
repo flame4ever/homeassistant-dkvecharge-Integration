@@ -5,10 +5,19 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import DkvClient
-from .const import CONF_HISTORY_INTERVAL, CONF_REFRESH_TOKEN, CONF_SCAN_INTERVAL
+from .const import (
+    COCKPIT_CLIENT_ID,
+    COCKPIT_REDIRECT_URI,
+    CONF_COCKPIT_TOKEN,
+    CONF_HISTORY_INTERVAL,
+    CONF_REFRESH_TOKEN,
+    CONF_SCAN_INTERVAL,
+    DOMAIN,
+)
 from .coordinator import DkvCoordinator
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
@@ -25,7 +34,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: DkvConfigEntry) -> bool:
     client = DkvClient(
         async_get_clientsession(hass), entry.data[CONF_REFRESH_TOKEN], _store_token
     )
-    coordinator = DkvCoordinator(hass, entry, client)
+    cockpit = None
+    if entry.data.get(CONF_COCKPIT_TOKEN):
+
+        def _store_cockpit(token: str) -> None:
+            hass.config_entries.async_update_entry(
+                entry, data={**entry.data, CONF_COCKPIT_TOKEN: token}
+            )
+
+        cockpit = DkvClient(
+            async_get_clientsession(hass),
+            entry.data[CONF_COCKPIT_TOKEN],
+            _store_cockpit,
+            client_id=COCKPIT_CLIENT_ID,
+            redirect_uri=COCKPIT_REDIRECT_URI,
+        )
+    ir.async_delete_issue(hass, DOMAIN, f"cockpit_expired_{entry.entry_id}")
+    coordinator = DkvCoordinator(hass, entry, client, cockpit)
     coordinator.options_snapshot = _options(entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
@@ -35,7 +60,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: DkvConfigEntry) -> bool:
 
 
 def _options(entry: ConfigEntry) -> tuple:
-    return (entry.options.get(CONF_SCAN_INTERVAL), entry.options.get(CONF_HISTORY_INTERVAL))
+    return (
+        entry.options.get(CONF_SCAN_INTERVAL),
+        entry.options.get(CONF_HISTORY_INTERVAL),
+        entry.options.get("cockpit_login_at"),
+    )
 
 
 async def _reload(hass: HomeAssistant, entry: DkvConfigEntry) -> None:

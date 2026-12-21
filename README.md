@@ -17,7 +17,7 @@ beide laufen problemlos nebeneinander.
 | --- | --- |
 | Wallbox (live, alle 2 Min.) | Status, Lädt (binär), Status empfangen, Max. Ladeleistung, Firmware |
 | Erstattung | Erstattete Energie und Erstattung im aktuellen Zeitraum, Strompreis laut Vertrag (€/kWh), Vertragsstatus |
-| Ladehistorie (alle 30 Min.) | Ladevorgänge, Energie und Betrag für diesen Monat, letzten Monat und dieses Jahr; letzter Ladevorgang (Start, Energie, Betrag, Dauer) mit den letzten 10 Vorgängen als Attribut |
+| Ladehistorie | Ladevorgänge, Energie und Betrag für diesen Monat, letzten Monat und dieses Jahr; letzter Ladevorgang (Start, Energie, Betrag, Dauer) mit den letzten 10 Vorgängen als Attribut |
 | Sonstiges | Ladekarte, Verbindung zu DKV (mit Fehlerdetails), Button „Ladehistorie neu laden“ |
 
 Die Energie-Sensoren haben `device_class: energy` und können im
@@ -48,10 +48,25 @@ Die Anmeldung läuft wie bei DKV@Home (am PC mit Chrome, Firefox oder Edge):
 Die Integration hält sich danach selbst angemeldet (Offline-Token). Läuft die
 Anmeldung doch einmal ab, meldet Home Assistant „Erneut anmelden“.
 
+## Ladehistorie: zwei Quellen
+
+**Ohne weitere Einrichtung** schreibt Home Assistant die Ladevorgänge selbst
+mit: Start und Ende aus dem Wallbox-Status, Energie und Betrag aus den
+Erstattungszählern von DKV. Das gilt ab der Einrichtung, ältere Vorgänge fehlen.
+
+**Mit Cockpit-Anmeldung (optional)** kommt die komplette Historie direkt von
+DKV (CSV-Export aus dem Web-Cockpit). Einrichten unter Geräte & Dienste →
+DKV eCharge → Konfigurieren → *Cockpit-Anmeldung*: Link öffnen, anmelden, die
+Adresse `https://my.dkv-mobility.com/auth/callback?…` aus der Adresszeile
+kopieren und einfügen. Kein Netzwerk-Tab nötig.
+DKV erlaubt für das Cockpit keine Daueranmeldung. Läuft sie ab, erscheint
+unter *Reparaturen* ein Hinweis, und die Sensoren fallen auf die in HA
+mitgeschriebenen Werte zurück.
+
 ## Optionen
 
-Intervall Wallbox-Status (Sekunden, Standard 120) und Intervall Ladehistorie
-(Minuten, Standard 30).
+Intervall Wallbox-Status (Sekunden, Standard 120) und Intervall
+Ladehistorie/Ladekarte (Minuten, Standard 30).
 
 ## Fehlerbericht
 

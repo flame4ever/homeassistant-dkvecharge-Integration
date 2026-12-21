@@ -21,6 +21,8 @@ from .const import (
     REDIRECT_URI,
     SCOPE,
     TOKEN_URL,
+    MOBILE_API,
+    PROBE_PATHS,
     URL_CHARGE_POINTS,
     URL_CUSTOMER_CURRENT,
     URL_HSRE_OVERVIEW,
@@ -73,13 +75,19 @@ def generate_pkce() -> tuple[str, str]:
     return verifier, challenge
 
 
-def build_authorize_url(state: str, challenge: str) -> str:
+def build_authorize_url(
+    state: str,
+    challenge: str,
+    client_id: str = CLIENT_ID,
+    redirect_uri: str = REDIRECT_URI,
+    scope: str = SCOPE,
+) -> str:
     """Build the DKV login link."""
     params = {
         "response_type": "code",
-        "client_id": CLIENT_ID,
-        "redirect_uri": REDIRECT_URI,
-        "scope": SCOPE,
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "scope": scope,
         "state": state,
         "prompt": "login",
         "code_challenge": challenge,
@@ -88,17 +96,19 @@ def build_authorize_url(state: str, challenge: str) -> str:
     return f"{AUTH_URL}?{urlencode(params)}"
 
 
-def parse_login_input(raw: str) -> tuple[str, str]:
+def parse_login_input(
+    raw: str, redirect_uri: str = REDIRECT_URI
+) -> tuple[str, str]:
     """Return ("code"|"refresh_token", value) from what the user pasted."""
     raw = (raw or "").strip().replace("&amp;", "&")
-    # tolerate "Location: com.dkv-mobility.app://..." or surrounding quotes
-    pos = raw.find("com.dkv-mobility.app:")
+    # tolerate "Location: <redirect>..." or surrounding quotes
+    pos = raw.find(redirect_uri.split("//")[0])
     if pos > 0:
         raw = raw[pos:]
     raw = raw.strip().strip('"').strip("'").split()[0] if raw.strip() else raw
     if raw.startswith("eyJ") and raw.count(".") >= 2:
         return "refresh_token", raw
-    if "://" in raw and not raw.startswith("com.dkv-mobility.app:"):
+    if "://" in raw and not raw.startswith(redirect_uri):
         raise DkvWrongUrl(raw.split("?", 1)[0])
     if "code=" in raw:
         query = urlparse(raw).query or raw.split("?", 1)[-1]
@@ -146,7 +156,11 @@ class DkvClient:
         session: aiohttp.ClientSession,
         refresh_token: str,
         on_token_update: Callable[[str], Awaitable[None] | None] | None = None,
+        client_id: str = CLIENT_ID,
+        redirect_uri: str = REDIRECT_URI,
     ) -> None:
+        self.client_id = client_id
+        self.redirect_uri = redirect_uri
         self._session = session
         self.refresh_token = refresh_token
         self.access_token: str | None = None
@@ -165,9 +179,9 @@ class DkvClient:
         await self._token_request(
             {
                 "grant_type": "authorization_code",
-                "client_id": CLIENT_ID,
+                "client_id": self.client_id,
                 "code": code,
-                "redirect_uri": REDIRECT_URI,
+                "redirect_uri": self.redirect_uri,
                 "code_verifier": verifier,
             }
         )
@@ -176,7 +190,7 @@ class DkvClient:
         await self._token_request(
             {
                 "grant_type": "refresh_token",
-                "client_id": CLIENT_ID,
+                "client_id": self.client_id,
                 "refresh_token": self.refresh_token,
             }
         )
@@ -215,6 +229,10 @@ class DkvClient:
                 res = self._on_token_update(new_refresh)
                 if asyncio.iscoroutine(res):
                     await res
+
+    async def ensure_token(self) -> None:
+        async with self._lock:
+            await self._ensure_token()
 
     async def _ensure_token(self) -> None:
         exp = self.claims.get("exp", 0)
@@ -300,6 +318,20 @@ class DkvClient:
         if isinstance(data, dict):
             return data.get("cards") or data.get("data") or [data]
         return []
+
+    async def probe_endpoints(self) -> dict[str, Any]:
+        """Try candidate read-only paths of the app backend (for diagnostics)."""
+        candidates = PROBE_PATHS
+        result: dict[str, Any] = {}
+        for path in candidates:
+            try:
+                data = await self._request(f"{MOBILE_API}{path}")
+                result[path] = {"ok": describe_shape(data)}
+            except DkvAuthError:
+                raise
+            except DkvError as err:
+                result[path] = str(err).rsplit(": ", 1)[-1]
+        return result
 
     async def get_customer(self) -> dict[str, Any]:
         if self._customer is None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import secrets
+from datetime import datetime, timezone
 from collections.abc import Mapping
 from typing import Any
 
@@ -29,6 +30,10 @@ from .api import (
     parse_login_input,
 )
 from .const import (
+    COCKPIT_CLIENT_ID,
+    COCKPIT_REDIRECT_URI,
+    COCKPIT_SCOPE,
+    CONF_COCKPIT_TOKEN,
     CONF_HISTORY_INTERVAL,
     CONF_REFRESH_TOKEN,
     CONF_SCAN_INTERVAL,
@@ -121,12 +126,21 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class DkvOptionsFlow(OptionsFlow):
+    def __init__(self) -> None:
+        self._verifier = ""
+        self._url = ""
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if user_input is not None:
-            return self.async_create_entry(data=user_input)
+        return self.async_show_menu(step_id="init", menu_options=["settings", "cockpit"])
+
+    async def async_step_settings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         opts = self.config_entry.options
+        if user_input is not None:
+            return self.async_create_entry(data={**opts, **user_input})
         return self.async_show_form(
-            step_id="init",
+            step_id="settings",
             data_schema=vol.Schema(
                 {
                     vol.Required(
@@ -139,4 +153,60 @@ class DkvOptionsFlow(OptionsFlow):
                     ): vol.All(int, vol.Range(min=5, max=1440)),
                 }
             ),
+        )
+
+    async def async_step_cockpit(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Optional second login (web cockpit) for the charging history."""
+        errors: dict[str, str] = {}
+        details = ""
+        if user_input is not None:
+            client = DkvClient(
+                async_get_clientsession(self.hass),
+                "",
+                client_id=COCKPIT_CLIENT_ID,
+                redirect_uri=COCKPIT_REDIRECT_URI,
+            )
+            try:
+                kind, value = parse_login_input(user_input[FIELD], COCKPIT_REDIRECT_URI)
+                if kind == "refresh_token":
+                    client.refresh_token = value
+                    await client.refresh()
+                else:
+                    await client.exchange_code(value, self._verifier)
+            except DkvWrongUrl:
+                errors["base"] = "wrong_url_cockpit"
+            except DkvAuthError as err:
+                errors["base"] = "invalid_code"
+                details = str(err)
+            except DkvBlockedError:
+                errors["base"] = "blocked"
+            except DkvError as err:
+                errors["base"] = "cannot_connect"
+                details = str(err)
+            else:
+                self.hass.config_entries.async_update_entry(
+                    self.config_entry,
+                    data={**self.config_entry.data, CONF_COCKPIT_TOKEN: client.refresh_token},
+                )
+                return self.async_create_entry(
+                    data={
+                        **self.config_entry.options,
+                        "cockpit_login_at": datetime.now(timezone.utc).isoformat(),
+                    }
+                )
+        self._verifier, challenge = generate_pkce()
+        self._url = build_authorize_url(
+            secrets.token_urlsafe(16),
+            challenge,
+            client_id=COCKPIT_CLIENT_ID,
+            redirect_uri=COCKPIT_REDIRECT_URI,
+            scope=COCKPIT_SCOPE,
+        )
+        return self.async_show_form(
+            step_id="cockpit",
+            data_schema=vol.Schema({vol.Required(FIELD): str}),
+            description_placeholders={"login_url": self._url, "details": details},
+            errors=errors,
         )

@@ -10,7 +10,7 @@ CHARGE_POINTS = {
             "chargingStationId": "ST1",
             "currentMonthActiveContracts": [
                 {"approvalStatus": "APPROVED", "contractId": "C1", "currency": "EUR",
-                 "price": 0.3125, "subCurrency": "ct", "validFrom": "2026-01-01", "version": 1}
+                 "price": 31.25, "subCurrency": "ct", "validFrom": "2026-01-01", "version": 1}
             ],
             "currentType": "AC",
             "hardwareInfo": {

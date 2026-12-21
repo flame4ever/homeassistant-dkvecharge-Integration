@@ -37,6 +37,17 @@ def _contract(c: DkvCoordinator) -> dict[str, Any]:
     return sorted(contracts, key=lambda x: x.get("validFrom") or "")[-1]
 
 
+def _contract_price_eur(c: DkvCoordinator) -> float | None:
+    """DKV gives the price in the sub currency (ct) when subCurrency is set."""
+    contract = _contract(c)
+    price = contract.get("price")
+    if price is None:
+        return None
+    if contract.get("subCurrency") or price > 5:
+        return round(price / 100, 5)
+    return price
+
+
 def _currency(c: DkvCoordinator) -> str:
     return (
         _reimb(c).get("currencyIsoCode")
@@ -46,21 +57,52 @@ def _currency(c: DkvCoordinator) -> str:
     )
 
 
-def _total(c: DkvCoordinator, period: str, field: str) -> Any:
-    totals = (c.data or {}).get("totals") or {}
-    t = totals.get(period)
-    if t is None:
-        return None
-    return round(getattr(t, field), 3 if field == "energy_kwh" else 2)
+_CSV_FIELD = {"energy": "energy_kwh", "amount": "amount"}
 
 
-def _sessions(c: DkvCoordinator) -> list:
-    return (c.data or {}).get("sessions") or []
+def _csv_totals(c: DkvCoordinator, period: str):
+    return ((c.data or {}).get("csv_totals") or {}).get(period)
+
+
+def _period(c: DkvCoordinator, period: str, key: str) -> float | None:
+    """From the DKV history (cockpit login) if present, else recorded in HA."""
+    totals = _csv_totals(c, period)
+    if totals is not None:
+        value = getattr(totals, _CSV_FIELD[key])
+    else:
+        value = c.tracker.period(period, key)
+    return None if value is None else round(value, 3 if key == "energy" else 2)
+
+
+def _count_sessions(c: DkvCoordinator, period: str) -> int:
+    totals = _csv_totals(c, period)
+    return totals.count if totals is not None else c.tracker.count(period)
+
+
+def _last_session(c: DkvCoordinator) -> dict[str, Any] | None:
+    csv_sessions = (c.data or {}).get("csv_sessions")
+    if csv_sessions:
+        return csv_sessions[-1].as_dict()
+    return c.tracker.last_session
+
+
+def _recent(c: DkvCoordinator) -> list[dict[str, Any]]:
+    csv_sessions = (c.data or {}).get("csv_sessions")
+    if csv_sessions:
+        return [s.as_dict() for s in csv_sessions[-10:]][::-1]
+    return c.tracker.recent
 
 
 def _last(c: DkvCoordinator, field: str) -> Any:
-    sessions = _sessions(c)
-    return getattr(sessions[-1], field) if sessions else None
+    last = _last_session(c)
+    if not last:
+        return None
+    if field in ("start", "end"):
+        return dt_util.parse_datetime(last.get(field) or "")
+    if field == "duration_min" and last.get("running"):
+        start = dt_util.parse_datetime(last["start"])
+        return round((dt_util.utcnow() - start).total_seconds() / 60, 1) if start else None
+    return last.get(field)
 
 
 def _ts(value: str | None):
@@ -103,7 +145,6 @@ def _energy(key: str, fn, state_class=SensorStateClass.TOTAL, history=False):
 def _count(key: str, fn):
     return DkvSensorDescription(
         key=key,
-        state_class=SensorStateClass.TOTAL,
         icon="mdi:counter",
         value_fn=fn,
         needs_history=True,
@@ -139,11 +180,12 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
         key="contract_price",
         icon="mdi:currency-eur",
         suggested_display_precision=4,
-        value_fn=lambda c: _contract(c).get("price"),
+        value_fn=lambda c: _contract_price_eur(c),
         unit_fn=lambda c: f"{_contract(c).get('currency') or _currency(c)}/kWh",
         attrs_fn=lambda c: {
             "valid_from": _contract(c).get("validFrom"),
             "approval_status": _contract(c).get("approvalStatus"),
+            "price_sub_currency": _contract(c).get("price"),
             "sub_currency": _contract(c).get("subCurrency"),
             "new_contract": _cp(c).get("newContract"),
         },
@@ -177,23 +219,26 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
             for k in ("type", "chargeCardIssuer", "verificationStatus", "compatible")
         },
     ),
-    # --- charging history (web cockpit export) ---
-    _count("sessions_month", lambda c: _total(c, "month", "count")),
-    _energy("energy_month", lambda c: _total(c, "month", "energy_kwh"), history=True),
-    _money("amount_month", lambda c: _total(c, "month", "amount"), history=True),
-    _count("sessions_last_month", lambda c: _total(c, "last_month", "count")),
-    _energy("energy_last_month", lambda c: _total(c, "last_month", "energy_kwh"), history=True),
-    _money("amount_last_month", lambda c: _total(c, "last_month", "amount"), history=True),
-    _count("sessions_year", lambda c: _total(c, "year", "count")),
-    _energy("energy_year", lambda c: _total(c, "year", "energy_kwh"), history=True),
-    _money("amount_year", lambda c: _total(c, "year", "amount"), history=True),
+    # --- charging history (recorded by Home Assistant) ---
+    _count("sessions_month", lambda c: _count_sessions(c, "month")),
+    _energy("energy_month", lambda c: _period(c, "month", "energy"), state_class=None, history=True),
+    _money("amount_month", lambda c: _period(c, "month", "amount"), state_class=None, history=True),
+    _count("sessions_last_month", lambda c: _count_sessions(c, "last_month")),
+    _energy("energy_last_month", lambda c: _period(c, "last_month", "energy"), state_class=None, history=True),
+    _money("amount_last_month", lambda c: _period(c, "last_month", "amount"), state_class=None, history=True),
+    _count("sessions_year", lambda c: _count_sessions(c, "year")),
+    _energy("energy_year", lambda c: _period(c, "year", "energy"), state_class=None, history=True),
+    _money("amount_year", lambda c: _period(c, "year", "amount"), state_class=None, history=True),
     DkvSensorDescription(
         key="last_session_start",
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda c: _last(c, "start"),
         attrs_fn=lambda c: {
-            "end": (_last(c, "end").isoformat() if _last(c, "end") else None),
-            "recent_sessions": [s.as_dict() for s in _sessions(c)[-10:]][::-1],
+            "end": _last(c, "end"),
+            "running": bool((_last_session(c) or {}).get("running")),
+            "source": "dkv" if (c.data or {}).get("csv_sessions") else "home_assistant",
+            "recent_sessions": _recent(c),
+            "recorded_since": c.tracker.data.get("since"),
         },
         needs_history=True,
     ),
@@ -216,8 +261,11 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
         attrs_fn=lambda c: {
             "errors": (c.data or {}).get("errors"),
             "last_update": (c.data or {}).get("last_update"),
-            "history_update": (c.data or {}).get("history_update"),
-            "history_columns": (c.data or {}).get("columns"),
+            "cockpit_login": (
+                "abgelaufen" if c.cockpit_expired else ("aktiv" if c.cockpit else "nicht eingerichtet")
+            ),
+            "history_columns": (c.data or {}).get("csv_columns"),
+            "endpoint_probe": c.probe,
         },
     ),
 )
@@ -258,10 +306,6 @@ class DkvSensor(DkvEntity, SensorEntity):
     def available(self) -> bool:
         if not super().available:
             return False
-        if self.entity_description.needs_history:
-            return "sessions_csv" in (self.coordinator.data or {}) and bool(
-                (self.coordinator.data or {}).get("sessions_csv")
-            )
         return True
 
     @property
