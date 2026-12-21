@@ -60,8 +60,43 @@ def _currency(c: DkvCoordinator) -> str:
 _CSV_FIELD = {"energy": "energy_kwh", "amount": "amount"}
 
 
+def _home_dkv_sessions(c: DkvCoordinator):
+    """Home charging sessions as DKV lists them (cockpit export or app)."""
+    data = c.data or {}
+    return data.get("csv_sessions") or data.get("tx_home") or None
+
+
 def _csv_totals(c: DkvCoordinator, period: str):
-    return ((c.data or {}).get("csv_totals") or {}).get(period)
+    data = c.data or {}
+    totals = data.get("csv_totals") or data.get("tx_home_totals") or {}
+    return totals.get(period)
+
+
+def _public_totals(c: DkvCoordinator, period: str):
+    return ((c.data or {}).get("tx_public_totals") or {}).get(period)
+
+
+def _public(c: DkvCoordinator, period: str, key: str):
+    totals = _public_totals(c, period)
+    if totals is None:
+        return None
+    if key == "count":
+        return totals.count
+    value = getattr(totals, _CSV_FIELD[key])
+    return round(value, 3 if key == "energy" else 2)
+
+
+def _last_public(c: DkvCoordinator):
+    sessions = (c.data or {}).get("tx_public") or []
+    return sessions[-1] if sessions else None
+
+
+def _public_last_attrs(c: DkvCoordinator) -> dict[str, Any]:
+    last = _last_public(c)
+    sessions = (c.data or {}).get("tx_public") or []
+    attrs = last.as_dict() if last else {}
+    attrs["recent_sessions"] = [s.as_dict() for s in sessions[-10:]][::-1]
+    return attrs
 
 
 def _period(c: DkvCoordinator, period: str, key: str) -> float | None:
@@ -80,14 +115,14 @@ def _count_sessions(c: DkvCoordinator, period: str) -> int:
 
 
 def _last_session(c: DkvCoordinator) -> dict[str, Any] | None:
-    csv_sessions = (c.data or {}).get("csv_sessions")
+    csv_sessions = _home_dkv_sessions(c)
     if csv_sessions:
         return csv_sessions[-1].as_dict()
     return c.tracker.last_session
 
 
 def _recent(c: DkvCoordinator) -> list[dict[str, Any]]:
-    csv_sessions = (c.data or {}).get("csv_sessions")
+    csv_sessions = _home_dkv_sessions(c)
     if csv_sessions:
         return [s.as_dict() for s in csv_sessions[-10:]][::-1]
     return c.tracker.recent
@@ -236,7 +271,7 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
         attrs_fn=lambda c: {
             "end": _last(c, "end"),
             "running": bool((_last_session(c) or {}).get("running")),
-            "source": "dkv" if (c.data or {}).get("csv_sessions") else "home_assistant",
+            "source": "dkv" if _home_dkv_sessions(c) else "home_assistant",
             "recent_sessions": _recent(c),
             "recorded_since": c.tracker.data.get("since"),
         },
@@ -251,6 +286,23 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
         suggested_display_precision=0,
         value_fn=lambda c: _last(c, "duration_min"),
         needs_history=True,
+    ),
+    # --- public charging with the DKV card (app: "Alle Transaktionen") ---
+    _count("public_sessions_month", lambda c: _public(c, "month", "count")),
+    _energy("public_energy_month", lambda c: _public(c, "month", "energy"), state_class=None),
+    _money("public_amount_month", lambda c: _public(c, "month", "amount"), state_class=None),
+    _count("public_sessions_last_month", lambda c: _public(c, "last_month", "count")),
+    _energy("public_energy_last_month", lambda c: _public(c, "last_month", "energy"), state_class=None),
+    _money("public_amount_last_month", lambda c: _public(c, "last_month", "amount"), state_class=None),
+    _count("public_sessions_year", lambda c: _public(c, "year", "count")),
+    _energy("public_energy_year", lambda c: _public(c, "year", "energy"), state_class=None),
+    _money("public_amount_year", lambda c: _public(c, "year", "amount"), state_class=None),
+    DkvSensorDescription(
+        key="last_public_charge",
+        icon="mdi:ev-station",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=lambda c: (_last_public(c).start if _last_public(c) else None),
+        attrs_fn=_public_last_attrs,
     ),
     # --- connection diagnostics ---
     DkvSensorDescription(
@@ -269,7 +321,8 @@ SENSORS: tuple[DkvSensorDescription, ...] = (
                 else ("aktiv" if c.cockpit else "nicht eingerichtet")
             ),
             "history_columns": (c.data or {}).get("csv_columns"),
-            "endpoint_probe": c.probe,
+            "transaction_contexts": (c.data or {}).get("tx_contexts"),
+            "transactions": len((c.data or {}).get("transactions") or []),
         },
     ),
 )

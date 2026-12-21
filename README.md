@@ -31,6 +31,8 @@ Ein Gerät mit dem Namen deiner Wallbox und diesen Entitäten:
 | **Vertragsstatus** | z. B. `APPROVED` |
 | **Ladevorgänge / Energie / Betrag** | für diesen Monat, letzten Monat und dieses Jahr |
 | **Letzter Ladevorgang** | Start, Dauer, kWh, €. Die letzten 10 Vorgänge stehen als Attribut dabei |
+| **Öffentlich geladen (Anzahl / Energie / Kosten)** | Ladevorgänge unterwegs mit deiner DKV-Karte, für diesen Monat, letzten Monat und dieses Jahr |
+| **Letzter öffentlicher Ladevorgang** | Zeitpunkt, dazu als Attribute Anbieter, Ort, kWh, Preis, Kosten und die letzten 10 Vorgänge |
 | **Max. Ladeleistung, Firmware, Ladekarte** | Infos zur Hardware und Karte |
 | **Verbindung zu DKV** | `ok` oder `teilweise`. Die Details stehen in den Attributen |
 | **Daten neu laden** | Knopf, der sofort alles neu abruft |
@@ -162,11 +164,17 @@ keine Berechtigung`.
 ## Fragen und Antworten
 
 **Woher kommt die Ladehistorie?**
-Mit Cockpit-Anmeldung kommt sie direkt von DKV, auch ältere Vorgänge. Ohne
-Cockpit-Anmeldung schreibt Home Assistant selbst mit: Start und Ende aus dem
+In erster Linie aus derselben Liste, die die DKV-App unter „Alle Transaktionen“
+zeigt. Sie enthält deine Ladevorgänge unterwegs und, falls DKV sie dort
+führt, auch die an der Wallbox zu Hause. Fehlen die Heim-Ladevorgänge dort,
+schreibt Home Assistant selbst mit: Start und Ende aus dem
 Wallbox-Status, kWh und € aus den Erstattungszählern von DKV. Das gilt ab der
 Einrichtung. Am Attribut `source` des Sensors „Letzter Ladevorgang Start“
 siehst du, welche Quelle gerade genutzt wird.
+
+**Warum fehlen manche öffentlichen Ladevorgänge?**
+DKV zeigt aus Datenschutzgründen keine Transaktionen von Karten mit mehreren
+Fahrern (z. B. Poolwagen), auch nicht in der App.
 
 **Warum zeigt ein Ladevorgang erst später kWh an?**
 DKV bucht die Energie oft erst nach dem Ladevorgang. Home Assistant ordnet
@@ -212,7 +220,9 @@ von wirkaufenfair (MIT-Lizenz).
 ## English
 
 Unofficial, read-only Home Assistant integration for the DKV@Home wallbox:
-status, reimbursed energy and amount, contract price, and charging history.
+status, reimbursed energy and amount, contract price, charging history, and
+public charging with your DKV card (sessions, kWh and cost per month and year,
+same list as "All transactions" in the DKV app).
 
 **Setup:** Settings → Devices & services → Add integration → *DKV eCharge*.
 Open the link from the dialog in a private window with the developer tools

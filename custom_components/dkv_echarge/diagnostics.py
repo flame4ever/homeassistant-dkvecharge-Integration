@@ -15,7 +15,8 @@ REDACT = {
     "locationIdPlatform", "lpExtSstNr2", "stationIdGfx", "street", "zipCode",
     "latitude", "longitude", "cardHint", "cardShortHint", "contractId",
     "assignedTo", "customerUuid", "customerNumber", "email", "name",
-    "imageUrl", "city",
+    "imageUrl", "city", "cardNumber", "cardName", "PAN", "address", "evseId",
+    "cdrId", "transactionId", "licensePlateAlias", "mileage",
 }
 
 
@@ -31,7 +32,12 @@ async def async_get_config_entry_diagnostics(
         "charge_points": async_redact_data(data.get("charge_points") or [], REDACT),
         "cards": async_redact_data(data.get("cards") or [], REDACT),
         "api_shapes": c.client.shapes,
-        "endpoint_probe": c.probe,
+        "transactions": {
+            "count": len(data.get("transactions") or []),
+            "contexts": data.get("tx_contexts"),
+            "cards_found": len(c.card_numbers or []),
+            "sample": async_redact_data((data.get("transactions") or [])[:3], REDACT),
+        },
         "cockpit": None
         if not c.cockpit
         else {

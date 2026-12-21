@@ -20,9 +20,13 @@ from .const import (
     DEFAULT_HISTORY_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    TRANSACTIONS_DAYS,
+    TRANSACTIONS_MAX_PAGES,
+    TRANSACTIONS_PAGE_SIZE,
 )
 from .sessions import parse_csv, summarize
 from .tracker import Tracker
+from .transactions import CONTEXT_HOME, CONTEXT_PUBLIC, by_context, parse_transactions
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -57,7 +61,7 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._slow_at = None
         self.data = {}
         self.options_snapshot: tuple = ()
-        self.probe: dict[str, Any] | None = None
+        self.card_numbers: list[str] | None = None
 
     async def _async_setup(self) -> None:
         await self.tracker.async_load()
@@ -85,13 +89,9 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ok = await self._part(data, "charge_points", self.client.get_charge_points())
             if self._slow_at is None or now - self._slow_at >= self.slow_interval:
                 await self._part(data, "cards", self.client.get_service_cards())
+                if await self._part(data, "transactions", self._fetch_transactions()):
+                    self._summarize_transactions(data)
                 self._slow_at = now
-            if self.probe is None:
-                try:
-                    self.probe = await self.client.probe_endpoints()
-                except DkvBlockedError as err:
-                    self.probe = {"blocked": str(err)}
-                _LOGGER.info("DKV-Endpunkt-Test: %s", self.probe)
         except DkvAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except DkvBlockedError as err:
@@ -106,6 +106,35 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.tracker.update(self.charge_point_of(data))
         data["last_update"] = now
         return data
+
+    async def _fetch_transactions(self) -> list[dict[str, Any]]:
+        """All charging transactions of the user's cards (paged)."""
+        if not self.card_numbers:
+            self.card_numbers = await self.client.get_card_numbers()
+        if not self.card_numbers:
+            return []
+        items: list[dict[str, Any]] = []
+        for page in range(TRANSACTIONS_MAX_PAGES):
+            result = await self.client.get_charge_sessions(
+                self.card_numbers, page, TRANSACTIONS_PAGE_SIZE, TRANSACTIONS_DAYS
+            )
+            items.extend(result.get("evChargingSessions") or [])
+            if not result.get("hasNext"):
+                break
+        return items
+
+    def _summarize_transactions(self, data: dict[str, Any]) -> None:
+        sessions = parse_transactions(
+            data.get("transactions") or [], dt_util.get_default_time_zone()
+        )
+        today = dt_util.now().date()
+        public = by_context(sessions, CONTEXT_PUBLIC)
+        home = by_context(sessions, CONTEXT_HOME)
+        data["tx_public"] = public
+        data["tx_public_totals"] = summarize(public, today)
+        data["tx_home"] = home
+        data["tx_home_totals"] = summarize(home, today) if home else None
+        data["tx_contexts"] = sorted({s.context or "?" for s in sessions})
 
     async def _update_cockpit(self, data: dict[str, Any], now) -> None:
         """Charging history via the web cockpit login (optional)."""

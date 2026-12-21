@@ -129,6 +129,36 @@
       "last_session_duration": {
         "name": "Letzter Ladevorgang Dauer"
       },
+      "public_sessions_month": {
+        "name": "Öffentlich geladen diesen Monat (Anzahl)"
+      },
+      "public_energy_month": {
+        "name": "Öffentlich geladen diesen Monat (Energie)"
+      },
+      "public_amount_month": {
+        "name": "Öffentlich geladen diesen Monat (Kosten)"
+      },
+      "public_sessions_last_month": {
+        "name": "Öffentlich geladen letzten Monat (Anzahl)"
+      },
+      "public_energy_last_month": {
+        "name": "Öffentlich geladen letzten Monat (Energie)"
+      },
+      "public_amount_last_month": {
+        "name": "Öffentlich geladen letzten Monat (Kosten)"
+      },
+      "public_sessions_year": {
+        "name": "Öffentlich geladen dieses Jahr (Anzahl)"
+      },
+      "public_energy_year": {
+        "name": "Öffentlich geladen dieses Jahr (Energie)"
+      },
+      "public_amount_year": {
+        "name": "Öffentlich geladen dieses Jahr (Kosten)"
+      },
+      "last_public_charge": {
+        "name": "Letzter öffentlicher Ladevorgang"
+      },
       "connection": {
         "name": "Verbindung zu DKV"
       }

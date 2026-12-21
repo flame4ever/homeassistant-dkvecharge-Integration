@@ -129,6 +129,36 @@
       "last_session_duration": {
         "name": "Last session duration"
       },
+      "public_sessions_month": {
+        "name": "Public charging sessions this month"
+      },
+      "public_energy_month": {
+        "name": "Public charging energy this month"
+      },
+      "public_amount_month": {
+        "name": "Public charging cost this month"
+      },
+      "public_sessions_last_month": {
+        "name": "Public charging sessions last month"
+      },
+      "public_energy_last_month": {
+        "name": "Public charging energy last month"
+      },
+      "public_amount_last_month": {
+        "name": "Public charging cost last month"
+      },
+      "public_sessions_year": {
+        "name": "Public charging sessions this year"
+      },
+      "public_energy_year": {
+        "name": "Public charging energy this year"
+      },
+      "public_amount_year": {
+        "name": "Public charging cost this year"
+      },
+      "last_public_charge": {
+        "name": "Last public charging session"
+      },
       "connection": {
         "name": "Connection to DKV"
       }

@@ -66,10 +66,17 @@ class Session:
     price: float | None = None
     currency: str | None = None
     duration_min: float | None = None
+    # only set for transactions of the DKV cards (ev-wallet)
+    context: str | None = None
+    operator: str | None = None
+    location: str | None = None
+    evse_id: str | None = None
+    price_status: str | None = None
+    session_id: str | None = None
     raw: dict[str, str] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
-        return {
+        result: dict[str, Any] = {
             "start": self.start.isoformat() if self.start else None,
             "end": self.end.isoformat() if self.end else None,
             "energy_kwh": self.energy_kwh,
@@ -78,6 +85,11 @@ class Session:
             "currency": self.currency,
             "duration_min": self.duration_min,
         }
+        for key in ("context", "operator", "location", "evse_id", "price_status"):
+            value = getattr(self, key)
+            if value is not None:
+                result[key] = value
+        return result
 
 
 def parse_number(value: str | None) -> float | None:

@@ -43,3 +43,32 @@ def jwt(**claims):
         return base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
     claims.setdefault("exp", int(time.time()) + 300)
     return f"{enc({'alg': 'none'})}.{enc(claims)}.sig"
+
+
+CARD_NUMBERS = {"serviceCards": [{"cardNumber": "70431001000000001"}]}
+
+
+def tx_page(today):
+    """Two public sessions (this month and last month) and one at home."""
+    first = today.replace(day=1)
+    last_month = (first - __import__("datetime").timedelta(days=3))
+    return {
+        "evChargingSessions": [
+            {"cdrId": "c1", "emobilityContext": "ROAD", "cpoName": "EnBW",
+             "location": {"country": "DE", "city": "Coburg", "address": "Niorter Str. 3"},
+             "sessionStart": f"{first.isoformat()}T09:00:00Z", "sessionEnd": f"{first.isoformat()}T09:40:00Z",
+             "cardNumber": "70431001000000001", "quantity": 47.47, "pricePerKWh": 0.59,
+             "totalCosts": 28.01, "priceStatus": "ACTIVE", "priceCurrency": "EUR", "evseId": "DE*EBW*1"},
+            {"cdrId": "c2", "emobilityContext": "ROAD", "cpoName": "DE*EWE",
+             "location": {"country": "DE", "city": "Arnstadt", "address": "Alfred-Ley-Str. 6a"},
+             "sessionStart": f"{last_month.isoformat()}T17:55:00Z", "sessionEnd": f"{last_month.isoformat()}T18:30:00Z",
+             "cardNumber": "70431001000000001", "quantity": 12.72, "pricePerKWh": 59,
+             "totalCosts": 750, "priceStatus": "ACTIVE", "priceCurrency": "EUR"},
+            {"cdrId": "c3", "emobilityContext": "HOME", "cpoName": "Wallbox",
+             "location": {"country": "DE", "city": "Home", "address": "x"},
+             "sessionStart": f"{first.isoformat()}T20:00:00Z", "sessionEnd": f"{first.isoformat()}T23:00:00Z",
+             "cardNumber": "70431001000000001", "quantity": 20.0, "pricePerKWh": 0.3233,
+             "totalCosts": 6.47, "priceStatus": "ACTIVE", "priceCurrency": "EUR"},
+        ],
+        "total": 3, "page": 0, "perPage": 50, "hasPrev": False, "hasNext": False,
+    }

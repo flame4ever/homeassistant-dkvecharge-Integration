@@ -7,16 +7,17 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.dkv_echarge.const import (
-    DOMAIN, MOBILE_API, PROBE_PATHS, TOKEN_URL, URL_CHARGE_POINTS, URL_SERVICE_CARDS,
+    DOMAIN, TOKEN_URL, URL_CARD_NUMBERS, URL_CHARGE_SESSIONS, URL_CHARGE_POINTS, URL_SERVICE_CARDS,
     URL_CUSTOMER_CURRENT, URL_SESSIONS_EXPORT, USERINFO_URL,
 )
 
-from .fixtures import CARDS, CHARGE_POINTS, CSV, jwt
+from .fixtures import CARD_NUMBERS, CARDS, CHARGE_POINTS, CSV, jwt
 
 
-def _probe_404(aioclient_mock):
-    for path in PROBE_PATHS:
-        aioclient_mock.get(f"{MOBILE_API}{path}", status=404)
+def _probe_404(aioclient_mock, tx=None):
+    """Transactions of the DKV cards (none by default)."""
+    aioclient_mock.get(URL_CARD_NUMBERS, json=CARD_NUMBERS)
+    aioclient_mock.post(URL_CHARGE_SESSIONS, json=tx or {"evChargingSessions": [], "hasNext": False})
 
 
 def _mock(aioclient_mock, cp=CHARGE_POINTS, refresh="eyJnew.r.t"):
@@ -102,7 +103,7 @@ async def test_setup_states_and_session_tracking(hass: HomeAssistant, aioclient_
     from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics
     diag = await async_get_config_entry_diagnostics(hass, entry)
     assert "eyJ" not in str(diag)
-    assert "endpoint_probe" in diag
+    assert "transactions" in diag
 
 
 async def test_endpoint_401_is_not_reauth(hass: HomeAssistant, aioclient_mock):
@@ -211,3 +212,37 @@ async def test_cockpit_without_permission_stops_quietly(hass: HomeAssistant, aio
     n = len([c for c in aioclient_mock.mock_calls if str(c[1]).startswith(URL_SESSIONS_EXPORT)])
     await entry.runtime_data.async_refresh()
     assert len([c for c in aioclient_mock.mock_calls if str(c[1]).startswith(URL_SESSIONS_EXPORT)]) == n
+
+
+async def test_public_transactions(hass: HomeAssistant, aioclient_mock):
+    from homeassistant.util import dt as dt_util
+
+    from .fixtures import tx_page
+
+    aioclient_mock.post(TOKEN_URL, json={"access_token": jwt(preferred_username="a"), "refresh_token": "eyJa.b.c"})
+    aioclient_mock.get(URL_CHARGE_POINTS, json=CHARGE_POINTS)
+    aioclient_mock.get(URL_SERVICE_CARDS, json=CARDS)
+    _probe_404(aioclient_mock, tx_page(dt_util.now().date()))
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={"refresh_token": "eyJa.b.c", "username": "a"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    def st(e):
+        return hass.states.get(e).state
+
+    assert st("sensor.garage_public_charging_sessions_this_month") == "1"
+    assert st("sensor.garage_public_charging_energy_this_month") == "47.47"
+    assert st("sensor.garage_public_charging_cost_this_month") == "28.01"
+    assert st("sensor.garage_public_charging_cost_last_month") == "7.5"
+    last = hass.states.get("sensor.garage_last_public_charging_session")
+    assert last.attributes["operator"] == "EnBW"
+    assert len(last.attributes["recent_sessions"]) == 2
+    # home sessions from DKV replace the self-recorded history
+    assert st("sensor.garage_energy_this_month") == "20.0"
+    assert hass.states.get("sensor.garage_last_session_start").attributes["source"] == "dkv"
+    body = aioclient_mock.mock_calls[-1][2]
+    assert body["assignedCardIds"] == ["70431001000000001"]
+    from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert "70431001000000001" not in str(diag)

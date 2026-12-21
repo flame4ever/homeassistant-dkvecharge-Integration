@@ -29,6 +29,16 @@ GATEWAY = "https://my.dkv-mobility.com/apidnext/"
 MOBILE_API = f"{GATEWAY}emobility/at-home/mobile/api/"
 URL_CHARGE_POINTS = f"{MOBILE_API}overview/v3/charge-points"
 URL_SERVICE_CARDS = f"{MOBILE_API}cards/service-card"
+# Card list with the full card numbers (same backend the app's wallet uses).
+URL_CARD_NUMBERS = f"{GATEWAY}mobile-pace/service-cards/v2"
+# Charging transactions of the user's cards ("Alle Transaktionen" in the
+# app): public charging (ROAD), at home (HOME) and at work (WORK).
+EV_WALLET_API = f"{GATEWAY}emobility/ev-wallet/mobile/api/"
+URL_CHARGE_SESSIONS = f"{EV_WALLET_API}ev-charge-sessions/get-by-assigned-cards"
+EMOBILITY_CONTEXTS = ("HOME", "ROAD", "WORK")
+TRANSACTIONS_DAYS = 400  # covers this year and last month
+TRANSACTIONS_PAGE_SIZE = 50
+TRANSACTIONS_MAX_PAGES = 20
 # Web cockpit backends (my.dkv-mobility.com, "Erstattung Heimladen" = HSRE).
 URL_CUSTOMER_CURRENT = f"{GATEWAY}customer-search-service/customers/current"
 HSRE_BFF = f"{GATEWAY}bff-hsre/"
@@ -49,13 +59,3 @@ MIN_SCAN_INTERVAL = 30
 
 USER_AGENT = "HomeAssistant-DKV-eCharge"
 
-PROBE_PATHS = (
-    "overview/v3/sessions", "overview/v3/charging-sessions",
-    "overview/v3/charge-sessions", "overview/v3/history",
-    "overview/v3/reimbursements", "overview/v3/payments",
-    "overview/v2/charge-points", "sessions", "charging-sessions",
-    "charge-sessions", "sessions/history", "history", "reimbursement",
-    "reimbursements", "payments", "statistics", "transactions", "cdrs",
-    "station-management/sessions", "station-management/session/history",
-    "station-management/charging-sessions",
-)

@@ -18,12 +18,13 @@ import aiohttp
 from .const import (
     AUTH_URL,
     CLIENT_ID,
+    EMOBILITY_CONTEXTS,
     REDIRECT_URI,
     SCOPE,
     TOKEN_URL,
-    MOBILE_API,
-    PROBE_PATHS,
+    URL_CARD_NUMBERS,
     URL_CHARGE_POINTS,
+    URL_CHARGE_SESSIONS,
     URL_CUSTOMER_CURRENT,
     URL_HSRE_OVERVIEW,
     URL_HSRE_SETTINGS,
@@ -253,6 +254,7 @@ class DkvClient:
         headers: dict[str, str] | None = None,
         as_text: bool = False,
         customer_scoped: bool = False,
+        json_body: Any = None,
     ) -> Any:
         async with self._lock:
             await self._ensure_token()
@@ -269,8 +271,9 @@ class DkvClient:
                 **(headers or {}),
             }
             try:
-                async with self._session.get(
-                    url, params=params, headers=hdrs, timeout=TIMEOUT
+                method = "POST" if json_body is not None else "GET"
+                async with self._session.request(
+                    method, url, params=params, headers=hdrs, json=json_body, timeout=TIMEOUT
                 ) as resp:
                     body = await resp.text()
                     status = resp.status
@@ -322,19 +325,27 @@ class DkvClient:
             return data.get("cards") or data.get("data") or [data]
         return []
 
-    async def probe_endpoints(self) -> dict[str, Any]:
-        """Try candidate read-only paths of the app backend (for diagnostics)."""
-        candidates = PROBE_PATHS
-        result: dict[str, Any] = {}
-        for path in candidates:
-            try:
-                data = await self._request(f"{MOBILE_API}{path}")
-                result[path] = {"ok": describe_shape(data)}
-            except DkvAuthError:
-                raise
-            except DkvError as err:
-                result[path] = str(err).rsplit(": ", 1)[-1]
-        return result
+    async def get_card_numbers(self) -> list[str]:
+        """Full numbers (PAN) of the user's DKV cards."""
+        data = await self._request(URL_CARD_NUMBERS)
+        cards = data.get("serviceCards") if isinstance(data, dict) else data
+        return [
+            str(c["cardNumber"]) for c in cards or [] if isinstance(c, dict) and c.get("cardNumber")
+        ]
+
+    async def get_charge_sessions(
+        self, card_numbers: list[str], page: int, per_page: int, days: int
+    ) -> dict[str, Any]:
+        """One page of charging transactions of the given cards."""
+        data = await self._request(
+            URL_CHARGE_SESSIONS,
+            params={"page": str(page), "per-page": str(per_page), "time-range": str(days)},
+            json_body={
+                "assignedCardIds": card_numbers,
+                "emobilityContexts": list(EMOBILITY_CONTEXTS),
+            },
+        )
+        return data if isinstance(data, dict) else {}
 
     async def customer_id(self) -> str | None:
         """Customer UUID for the X-Customer-Ids header of the web backends.
