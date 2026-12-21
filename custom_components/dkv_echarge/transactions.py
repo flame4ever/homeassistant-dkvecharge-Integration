@@ -63,6 +63,10 @@ def parse_transaction(raw: dict[str, Any], tz: tzinfo) -> Session:
         price_status=raw.get("priceStatus") or None,
         session_id=raw.get("cdrId") or raw.get("transactionId") or None,
     )
+    if session.price is None and session.amount and session.energy_kwh:
+        session.price = round(session.amount / session.energy_kwh, 4)
+    if session.currency is None and session.amount is not None:
+        session.currency = "EUR"
     if session.start:
         session.start = session.start.astimezone(tz)
     if session.end:
