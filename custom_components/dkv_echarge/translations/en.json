@@ -1,0 +1,124 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DKV login",
+        "description": "1. Open this link: [DKV login]({login_url}). Do not log in yet.\n2. Press F12, open the Network tab and tick 'Preserve log'.\n3. Log in to DKV. The page then seems to do nothing, that is expected.\n4. Filter the Network tab for `authen`, click the entry `authenticate?session_code=…`, and copy the response header `Location` (starts with `com.dkv-mobility.app://oauth2redirect?code=`).\n5. Paste the whole address below right away. A refresh token (starts with `eyJ`) is accepted as well.",
+        "data": {
+          "redirect_url": "Redirect address or code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in to DKV again",
+        "description": "1. Open this link: [DKV login]({login_url}). Do not log in yet.\n2. Press F12, open the Network tab and tick 'Preserve log'.\n3. Log in to DKV. The page then seems to do nothing, that is expected.\n4. Filter the Network tab for `authen`, click the entry `authenticate?session_code=…`, and copy the response header `Location` (starts with `com.dkv-mobility.app://oauth2redirect?code=`).\n5. Paste the whole address below right away. A refresh token (starts with `eyJ`) is accepted as well.",
+        "data": {
+          "redirect_url": "Redirect address or code"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Code invalid or expired. Use the new link above and try again.",
+      "blocked": "DKV rejected the request (403). Please try again later.",
+      "cannot_connect": "Could not reach DKV."
+    },
+    "abort": {
+      "already_configured": "This DKV account is already set up.",
+      "reauth_successful": "Login renewed.",
+      "wrong_account": "That is a different DKV account."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "data": {
+          "scan_interval": "Wallbox status interval (seconds)",
+          "history_interval": "Charging history interval (minutes)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Wallbox status"
+      },
+      "status_received": {
+        "name": "Status received"
+      },
+      "reimbursement_energy": {
+        "name": "Reimbursed energy (current period)"
+      },
+      "reimbursement_amount": {
+        "name": "Reimbursement (current period)"
+      },
+      "contract_price": {
+        "name": "Electricity price (contract)"
+      },
+      "contract_status": {
+        "name": "Contract status"
+      },
+      "max_power": {
+        "name": "Max. charging power"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "charge_card": {
+        "name": "Charge card"
+      },
+      "sessions_month": {
+        "name": "Charging sessions this month"
+      },
+      "energy_month": {
+        "name": "Energy this month"
+      },
+      "amount_month": {
+        "name": "Amount this month"
+      },
+      "sessions_last_month": {
+        "name": "Charging sessions last month"
+      },
+      "energy_last_month": {
+        "name": "Energy last month"
+      },
+      "amount_last_month": {
+        "name": "Amount last month"
+      },
+      "sessions_year": {
+        "name": "Charging sessions this year"
+      },
+      "energy_year": {
+        "name": "Energy this year"
+      },
+      "amount_year": {
+        "name": "Amount this year"
+      },
+      "last_session_start": {
+        "name": "Last session start"
+      },
+      "last_session_energy": {
+        "name": "Last session energy"
+      },
+      "last_session_amount": {
+        "name": "Last session amount"
+      },
+      "last_session_duration": {
+        "name": "Last session duration"
+      },
+      "connection": {
+        "name": "Connection to DKV"
+      }
+    },
+    "binary_sensor": {
+      "charging": {
+        "name": "Charging"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Reload charging history"
+      }
+    }
+  }
+}

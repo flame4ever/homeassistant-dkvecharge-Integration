@@ -1,0 +1,124 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DKV-Anmeldung",
+        "description": "1. Diesen Link öffnen: [DKV-Anmeldung]({login_url}). Noch nicht anmelden.\n2. F12 drücken, den Tab Netzwerk öffnen und 'Protokoll beibehalten' anhaken.\n3. Bei DKV anmelden. Danach passiert scheinbar nichts, das ist normal.\n4. Im Netzwerk-Tab nach `authen` filtern, den Eintrag `authenticate?session_code=…` anklicken und den Antwortheader `Location` kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?code=`).\n5. Die ganze Adresse sofort unten einfügen. Ein Refresh-Token (beginnt mit `eyJ`) geht auch.",
+        "data": {
+          "redirect_url": "Weiterleitungs-Adresse oder Code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut bei DKV anmelden",
+        "description": "1. Diesen Link öffnen: [DKV-Anmeldung]({login_url}). Noch nicht anmelden.\n2. F12 drücken, den Tab Netzwerk öffnen und 'Protokoll beibehalten' anhaken.\n3. Bei DKV anmelden. Danach passiert scheinbar nichts, das ist normal.\n4. Im Netzwerk-Tab nach `authen` filtern, den Eintrag `authenticate?session_code=…` anklicken und den Antwortheader `Location` kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?code=`).\n5. Die ganze Adresse sofort unten einfügen. Ein Refresh-Token (beginnt mit `eyJ`) geht auch.",
+        "data": {
+          "redirect_url": "Weiterleitungs-Adresse oder Code"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Code ungültig oder abgelaufen. Bitte den neuen Link oben verwenden und erneut versuchen.",
+      "blocked": "DKV hat die Anfrage abgewiesen (403). Bitte später erneut versuchen.",
+      "cannot_connect": "DKV ist nicht erreichbar."
+    },
+    "abort": {
+      "already_configured": "Dieses DKV-Konto ist schon eingerichtet.",
+      "reauth_successful": "Anmeldung erneuert.",
+      "wrong_account": "Das ist ein anderes DKV-Konto."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Abfrage",
+        "data": {
+          "scan_interval": "Intervall Wallbox-Status (Sekunden)",
+          "history_interval": "Intervall Ladehistorie (Minuten)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Wallbox-Status"
+      },
+      "status_received": {
+        "name": "Status empfangen"
+      },
+      "reimbursement_energy": {
+        "name": "Erstattete Energie (aktueller Zeitraum)"
+      },
+      "reimbursement_amount": {
+        "name": "Erstattung (aktueller Zeitraum)"
+      },
+      "contract_price": {
+        "name": "Strompreis (Vertrag)"
+      },
+      "contract_status": {
+        "name": "Vertragsstatus"
+      },
+      "max_power": {
+        "name": "Max. Ladeleistung"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "charge_card": {
+        "name": "Ladekarte"
+      },
+      "sessions_month": {
+        "name": "Ladevorgänge diesen Monat"
+      },
+      "energy_month": {
+        "name": "Energie diesen Monat"
+      },
+      "amount_month": {
+        "name": "Betrag diesen Monat"
+      },
+      "sessions_last_month": {
+        "name": "Ladevorgänge letzten Monat"
+      },
+      "energy_last_month": {
+        "name": "Energie letzten Monat"
+      },
+      "amount_last_month": {
+        "name": "Betrag letzten Monat"
+      },
+      "sessions_year": {
+        "name": "Ladevorgänge dieses Jahr"
+      },
+      "energy_year": {
+        "name": "Energie dieses Jahr"
+      },
+      "amount_year": {
+        "name": "Betrag dieses Jahr"
+      },
+      "last_session_start": {
+        "name": "Letzter Ladevorgang Start"
+      },
+      "last_session_energy": {
+        "name": "Letzter Ladevorgang Energie"
+      },
+      "last_session_amount": {
+        "name": "Letzter Ladevorgang Betrag"
+      },
+      "last_session_duration": {
+        "name": "Letzter Ladevorgang Dauer"
+      },
+      "connection": {
+        "name": "Verbindung zu DKV"
+      }
+    },
+    "binary_sensor": {
+      "charging": {
+        "name": "Lädt"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Ladehistorie neu laden"
+      }
+    }
+  }
+}
