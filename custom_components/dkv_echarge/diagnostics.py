@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 
 
 REDACT = {
-    "refresh_token", "access_token", "username", "id", "activeSessionId",
+    "refresh_token", "access_token", "cockpit_refresh_token", "username", "id", "activeSessionId",
     "chargePointId", "chargingStationId", "evseUid", "locationIdCa",
     "locationIdPlatform", "lpExtSstNr2", "stationIdGfx", "street", "zipCode",
     "latitude", "longitude", "cardHint", "cardShortHint", "contractId",
@@ -32,6 +32,14 @@ async def async_get_config_entry_diagnostics(
         "cards": async_redact_data(data.get("cards") or [], REDACT),
         "api_shapes": c.client.shapes,
         "endpoint_probe": c.probe,
+        "cockpit": None
+        if not c.cockpit
+        else {
+            "expired": c.cockpit_expired,
+            "claim_names": sorted(c.cockpit.claims.keys()),
+            "userinfo_keys": c.cockpit.userinfo_keys,
+            "customer_id_found": bool((c.cockpit._customer or {}).get("customerUuid")),  # noqa: SLF001
+        },
         "tracker": {
             "since": c.tracker.data.get("since"),
             "counter": c.tracker.data.get("counter"),

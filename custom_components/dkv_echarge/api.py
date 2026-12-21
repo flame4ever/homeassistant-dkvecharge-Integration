@@ -31,6 +31,7 @@ from .const import (
     URL_SERVICE_CARDS,
     URL_SESSIONS_EXPORT,
     USER_AGENT,
+    USERINFO_URL,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -170,6 +171,7 @@ class DkvClient:
         self._lock = asyncio.Lock()
         self._customer: dict[str, Any] | None = None
         self.shapes: dict[str, Any] = {}
+        self.userinfo_keys: list[str] = []
 
     # -- tokens ---------------------------------------------------------
 
@@ -255,8 +257,7 @@ class DkvClient:
         async with self._lock:
             await self._ensure_token()
         if customer_scoped:
-            customer = await self.get_customer()
-            uuid = customer.get("customerUuid")
+            uuid = await self.customer_id()
             headers = dict(headers or {})
             if uuid:
                 headers["X-Customer-Ids"] = str(uuid)
@@ -335,13 +336,39 @@ class DkvClient:
                 result[path] = str(err).rsplit(": ", 1)[-1]
         return result
 
-    async def get_customer(self) -> dict[str, Any]:
-        if self._customer is None:
+    async def customer_id(self) -> str | None:
+        """Customer UUID for the X-Customer-Ids header of the web backends.
+
+        The web cockpit takes it from the user info (CUSTOMER_ID_CURRENT) and
+        later from customer-search-service/customers/current.
+        """
+        if self._customer is not None:
+            return self._customer.get("customerUuid")
+        found: str | None = None
+        claim = self.claims.get("CUSTOMER_ID_CURRENT")
+        if isinstance(claim, str) and claim not in ("", "undefined"):
+            found = claim
+        if not found:
             try:
-                self._customer = await self._request(URL_CUSTOMER_CURRENT) or {}
+                info = await self._request(USERINFO_URL)
+                value = (info or {}).get("CUSTOMER_ID_CURRENT")
+                if isinstance(value, str) and value not in ("", "undefined"):
+                    found = value
+                self.userinfo_keys = sorted((info or {}).keys())
             except DkvNotAvailable:
-                self._customer = {}
-        return self._customer
+                pass
+        try:
+            headers = {"X-Customer-Ids": found} if found else None
+            current = await self._request(URL_CUSTOMER_CURRENT, headers=headers) or {}
+            found = current.get("customerUuid") or found
+        except DkvNotAvailable as err:
+            _LOGGER.debug("customers/current: %s", err)
+        self._customer = {"customerUuid": found}
+        return found
+
+    async def get_customer(self) -> dict[str, Any]:
+        await self.customer_id()
+        return self._customer or {}
 
     async def get_hsre_overview(self) -> Any:
         return await self._request(URL_HSRE_OVERVIEW, customer_scoped=True)

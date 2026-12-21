@@ -8,7 +8,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.dkv_echarge.const import (
     DOMAIN, MOBILE_API, PROBE_PATHS, TOKEN_URL, URL_CHARGE_POINTS, URL_SERVICE_CARDS,
-    URL_CUSTOMER_CURRENT, URL_SESSIONS_EXPORT,
+    URL_CUSTOMER_CURRENT, URL_SESSIONS_EXPORT, USERINFO_URL,
 )
 
 from .fixtures import CARDS, CHARGE_POINTS, CSV, jwt
@@ -138,6 +138,7 @@ async def test_cockpit_login_and_history(hass: HomeAssistant, aioclient_mock):
     _mock(aioclient_mock)
     aioclient_mock.get(URL_SESSIONS_EXPORT, text=CSV)
     aioclient_mock.get(URL_CUSTOMER_CURRENT, json={"customerUuid": "u1", "customerNumber": "1"})
+    aioclient_mock.get(USERINFO_URL, json={"CUSTOMER_ID_CURRENT": "u0", "email": "x"})
     entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={"refresh_token": "eyJa.b.c", "username": "a"})
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
@@ -163,6 +164,10 @@ async def test_cockpit_login_and_history(hass: HomeAssistant, aioclient_mock):
     assert hass.states.get("sensor.garage_connection_to_dkv").attributes["cockpit_login"] == "aktiv"
     call = [c for c in aioclient_mock.mock_calls if str(c[1]).startswith(URL_SESSIONS_EXPORT)][-1]
     assert call[1].query["format"] == "csv"
+    assert call[3]["X-Customer-Ids"] == "u1"
+    from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert "eyJ" not in str(diag)
 
 
 async def test_cockpit_expiry_creates_repair(hass: HomeAssistant, aioclient_mock):

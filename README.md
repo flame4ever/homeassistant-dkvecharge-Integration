@@ -1,90 +1,214 @@
 # DKV eCharge für Home Assistant
 
-Liest die Daten deiner DKV-Wallbox (DKV@Home) und der Heimlade-Erstattung aus
-der DKV-App und dem DKV-Cockpit (my.dkv-mobility.com) aus, damit du sie in
-Home Assistant auswerten kannst. Nur Lesen, die Integration steuert nichts.
-Zum Starten/Stoppen gibt es die Integration
-[DKV@Home](https://github.com/wirkaufenfair/DKV-At-Home-Home-Assistant);
-beide laufen problemlos nebeneinander.
+Holt die Daten deiner **DKV-Wallbox (DKV@Home)** und deiner
+**Heimlade-Erstattung** von DKV nach Home Assistant: Status der Wallbox,
+geladene kWh, Erstattungsbetrag, Strompreis laut Vertrag und die
+Ladehistorie. Die Integration **liest nur**. Sie startet oder stoppt nichts.
 
-> Inoffiziell. DKV bietet für Privatkunden keine offene API. Die Integration
-> nutzt dieselben Schnittstellen wie die DKV-App und die Web-Oberfläche. DKV
-> kann sie jederzeit ändern.
+> **Inoffiziell.** DKV bietet Privatkunden keine offene Schnittstelle. Die
+> Integration nutzt dieselben Wege wie die DKV-App und die DKV-Webseite. Ändert
+> DKV dort etwas, kann sie ausfallen, bis sie angepasst ist.
+
+**Inhalt:** [Was du bekommst](#was-du-bekommst) ·
+[Was du brauchst](#was-du-brauchst) · [Installation](#installation) ·
+[Einrichtung Schritt für Schritt](#einrichtung-schritt-für-schritt) ·
+[Häufige Fehler](#häufige-fehler-und-lösungen) ·
+[Wenn die Anmeldung abläuft](#wenn-die-anmeldung-abläuft) ·
+[Fragen](#fragen-und-antworten) · [English](#english)
+
+---
 
 ## Was du bekommst
 
-| Bereich | Entitäten |
-| --- | --- |
-| Wallbox (live, alle 2 Min.) | Status, Lädt (binär), Status empfangen, Max. Ladeleistung, Firmware |
-| Erstattung | Erstattete Energie und Erstattung im aktuellen Zeitraum, Strompreis laut Vertrag (€/kWh), Vertragsstatus |
-| Ladehistorie | Ladevorgänge, Energie und Betrag für diesen Monat, letzten Monat und dieses Jahr; letzter Ladevorgang (Start, Energie, Betrag, Dauer) mit den letzten 10 Vorgängen als Attribut |
-| Sonstiges | Ladekarte, Verbindung zu DKV (mit Fehlerdetails), Button „Ladehistorie neu laden“ |
+Ein Gerät mit dem Namen deiner Wallbox und diesen Entitäten:
 
-Die Energie-Sensoren haben `device_class: energy` und können im
-Energie-Dashboard genutzt werden (z. B. „Erstattete Energie“ als Verbraucher).
+| Entität | Bedeutung |
+| --- | --- |
+| **Wallbox-Status** | z. B. `AVAILABLE` (frei), `CHARGING` (lädt), `OCCUPIED` (Auto steckt) |
+| **Lädt** | An, solange DKV einen laufenden Ladevorgang meldet |
+| **Erstattete Energie / Erstattung (aktueller Zeitraum)** | kWh und € des laufenden DKV-Abrechnungszeitraums |
+| **Strompreis (Vertrag)** | dein Erstattungspreis in €/kWh |
+| **Vertragsstatus** | z. B. `APPROVED` |
+| **Ladevorgänge / Energie / Betrag** | für diesen Monat, letzten Monat und dieses Jahr |
+| **Letzter Ladevorgang** | Start, Dauer, kWh, €. Die letzten 10 Vorgänge stehen als Attribut dabei |
+| **Max. Ladeleistung, Firmware, Ladekarte** | Infos zur Hardware und Karte |
+| **Verbindung zu DKV** | `ok` oder `teilweise`. Die Details stehen in den Attributen |
+| **Daten neu laden** | Knopf, der sofort alles neu abruft |
+
+Die kWh-Sensoren kannst du im **Energie-Dashboard** verwenden.
+
+## Was du brauchst
+
+- Ein DKV-Konto mit DKV@Home-Wallbox, also dieselben Zugangsdaten wie für die DKV-App.
+- Für die Einrichtung einen **PC oder Mac** mit **Chrome, Edge oder
+  Firefox**. Am Handy oder in Safari geht die Einrichtung nicht.
+- Dein Telefon bzw. E-Mail-Postfach, falls DKV einen **Einmalcode**
+  schickt.
+- Etwa 5 Minuten.
 
 ## Installation
 
-HACS → Benutzerdefinierte Repositories → dieses Repository als *Integration*
-hinzufügen → „DKV eCharge“ installieren → Home Assistant neu starten.
-Oder den Ordner `custom_components/dkv_echarge` nach
-`<config>/custom_components/` kopieren.
+### Über HACS (empfohlen)
 
-## Einrichtung
+1. In Home Assistant **HACS** öffnen.
+2. Oben rechts auf **⋮** → **Benutzerdefinierte Repositories** klicken.
+3. Bei *Repository* eintragen:
+   `https://github.com/flame4ever/homeassistant-dkvecharge-Integration`.
+   Bei *Typ* **Integration** wählen und auf **Hinzufügen** klicken.
+4. Nach **DKV eCharge** suchen, öffnen und auf **Herunterladen** klicken.
+5. Home Assistant **neu starten**: Einstellungen → System → oben rechts das
+   Ein/Aus-Symbol → *Home Assistant neu starten*.
 
-Einstellungen → Geräte & Dienste → Integration hinzufügen → **DKV eCharge**.
-Die Anmeldung läuft wie bei DKV@Home (am PC mit Chrome, Firefox oder Edge):
+### Von Hand
 
-1. **Den Link aus dem Dialog** öffnen, am besten in einem privaten Fenster.
-   Die normale DKV-Webseite funktioniert nicht (anderer Login-Client).
-2. F12 → Tab **Netzwerk** → **Protokoll beibehalten** anhaken.
-3. Bei DKV anmelden und, falls DKV es verlangt, den **Einmalcode** eingeben.
-   Danach passiert scheinbar nichts, das ist normal.
-4. Im Netzwerk-Tab nach `authen` filtern, den **letzten** Eintrag
-   `authenticate?…` mit Status **302** anklicken, unter *Antwortheader* den
-   Wert von `Location` kopieren (`com.dkv-mobility.app://oauth2redirect?…code=…`).
-5. Sofort in das Feld im Dialog einfügen.
+Den Ordner `custom_components/dkv_echarge` aus diesem Repository nach
+`config/custom_components/dkv_echarge` auf deinem Home Assistant kopieren und
+Home Assistant neu starten.
 
-6. Danach bietet der Dialog optional die **Cockpit-Anmeldung** für die
-   Ladehistorie an: Link im selben Browser öffnen. Weil du gerade angemeldet
-   bist, geht es ohne Passwort direkt auf die Seite „Page not found“. Die
-   Adresse aus der Adresszeile kopieren und einfügen. Oder Feld leer lassen.
+## Einrichtung Schritt für Schritt
 
-Warum nicht einfach E-Mail und Passwort in HA? DKV schützt die Anmeldung mit
-einem Bot-Schutz, der Formulare von Servern abweist. Die Anmeldung muss daher
-in deinem Browser passieren.
+Warum ist das etwas umständlich? Home Assistant darf sich nicht einfach mit
+E-Mail und Passwort bei DKV anmelden, weil DKV einen Bot-Schutz hat, der
+Anmeldungen von Servern abweist. Deshalb meldest **du** dich einmal in deinem
+Browser an und gibst Home Assistant danach den „Schlüssel“ (einen Code). Das
+musst du nur **einmal** machen. Danach bleibt die Integration angemeldet.
 
-Die Integration hält sich danach selbst angemeldet (Offline-Token). Läuft die
-Anmeldung doch einmal ab, meldet Home Assistant „Erneut anmelden“.
+### Teil A: Anmeldung (einmal mit F12)
 
-## Ladehistorie: zwei Quellen
+1. Home Assistant **am PC** im Browser öffnen: **Einstellungen → Geräte &
+   Dienste → Integration hinzufügen** (unten rechts) → **DKV eCharge**.
+2. Im Dialog „DKV-Anmeldung“ steht ein Link **DKV-Anmeldung**. Den Dialog
+   offen lassen.
+3. Ein **privates Fenster** öffnen. In Chrome und Edge geht das mit
+   `Strg+Umschalt+N`, in Firefox mit `Strg+Umschalt+P`.
+4. Im privaten Fenster **`F12`** drücken. Es öffnen sich die
+   Entwicklertools.
+   - Oben den Reiter **Netzwerk** (englisch *Network*) anklicken.
+   - Das Häkchen **Protokoll beibehalten** setzen (englisch *Preserve log*,
+     in Firefox *Logs beibehalten* im Zahnrad-Menü).
+   - **Wichtig:** Das muss passieren, bevor du dich anmeldest.
+5. In Home Assistant mit der rechten Maustaste auf den Link
+   **DKV-Anmeldung** klicken → *Link-Adresse kopieren*. Den Link in die
+   Adresszeile des privaten Fensters einfügen und Enter drücken.
+   - **Nur dieser Link funktioniert.** Die normale DKV-Webseite
+     (my.dkv-mobility.com) geht nicht.
+6. Mit **E-Mail und Passwort** anmelden. Verlangt DKV einen **Einmalcode**,
+   gib ihn ein.
+7. Danach passiert scheinbar **nichts**, oder der Browser fragt, ob er die
+   „DKV-App öffnen“ soll. Dann auf **Abbrechen** klicken. Das ist richtig so.
+8. In den Entwicklertools ins Filterfeld **`authen`** tippen. Klicke den
+   **letzten** Eintrag `authenticate?…` mit Status **302** an.
+9. Rechts unter **Header** (englisch *Headers*) den Bereich
+   **Antwortheader** (*Response Headers*) suchen. Dort steht **Location**.
+   Den **ganzen** Wert kopieren. Er beginnt mit
+   `com.dkv-mobility.app://oauth2redirect?` und ist sehr lang.
+10. **Sofort** in Home Assistant in das Feld *Weiterleitungs-Adresse oder
+    Code* einfügen und auf **OK** klicken. Der Code gilt nur etwa **eine
+    Minute**.
 
-**Ohne weitere Einrichtung** schreibt Home Assistant die Ladevorgänge selbst
-mit: Start und Ende aus dem Wallbox-Status, Energie und Betrag aus den
-Erstattungszählern von DKV. Das gilt ab der Einrichtung, ältere Vorgänge fehlen.
+> 🔒 Diese Adresse ist ein Anmeldeschlüssel. Füge sie nur in Home Assistant
+> ein, nirgendwo sonst: nicht in Chats, Foren oder Fehlerberichte.
 
-**Mit Cockpit-Anmeldung (optional)** kommt die komplette Historie direkt von
-DKV (CSV-Export aus dem Web-Cockpit). Einrichten unter Geräte & Dienste →
-DKV eCharge → Konfigurieren → *Cockpit-Anmeldung*: Link öffnen, anmelden, die
-Adresse `https://my.dkv-mobility.com/auth/callback?…` aus der Adresszeile
-kopieren (die Seite zeigt „Page not found“, das ist richtig) und sofort einfügen. Kein Netzwerk-Tab nötig.
-DKV erlaubt für das Cockpit keine Daueranmeldung. Läuft sie ab, erscheint
-unter *Reparaturen* ein Hinweis, und die Sensoren fallen auf die in HA
-mitgeschriebenen Werte zurück.
+### Teil B: Ladehistorie (optional, ohne F12)
 
-## Optionen
+Direkt danach fragt der Dialog **„Ladehistorie (optional)“**. Darüber holt
+Home Assistant die komplette Ladehistorie von DKV.
 
-Intervall Wallbox-Status (Sekunden, Standard 120) und Intervall
-Ladehistorie/Ladekarte (Minuten, Standard 30).
+1. Den Link **DKV-Cockpit** im **selben privaten Fenster** öffnen, so wie in
+   Schritt 5.
+2. Weil du gerade angemeldet bist, musst du **kein Passwort** eingeben. Du
+   landest auf einer Seite mit **„We are sorry… Page not found“**. Das ist
+   **richtig**.
+3. Die komplette Adresse **oben aus der Adresszeile** kopieren (`Strg+L`,
+   dann `Strg+C`). Sie beginnt mit `https://my.dkv-mobility.com/auth/callback?`.
+4. Sofort in Home Assistant einfügen und auf **OK** klicken.
+
+Du willst das nicht oder es klappt nicht? Dann das Feld **leer lassen** und
+auf **OK** klicken. Home Assistant schreibt die Ladevorgänge dann ab sofort
+selbst mit, siehe [Fragen](#fragen-und-antworten). Nachholen kannst du es
+jederzeit unter **DKV eCharge → Konfigurieren → Cockpit-Anmeldung**.
+
+Fertig! Das private Fenster kannst du schließen.
+
+## Häufige Fehler und Lösungen
+
+| Meldung im Dialog | Ursache | Lösung |
+| --- | --- | --- |
+| **DKV hat den Code abgelehnt (invalid_grant: Code not valid)** | Der Code ist älter als etwa 1 Minute, wurde schon benutzt oder stammt von einem **alten Link**. | Nach jedem Fehler zeigt der Dialog einen **neuen** Link. Teil A mit diesem neuen Link wiederholen und schneller einfügen. |
+| **Das ist nicht die Adresse der DKV-App** | Du hast die Adresse der normalen DKV-Webseite eingefügt (`https://my.dkv-mobility.com/dashboard?...`). | Nicht die DKV-Webseite benutzen, sondern den Link aus dem Dialog, und die Adresse aus den Entwicklertools nehmen (Schritt 8 und 9). |
+| Im Netzwerk-Tab gibt es keinen `authenticate`-Eintrag | Die Entwicklertools waren beim Anmelden nicht offen oder „Protokoll beibehalten“ fehlte. | Privates Fenster schließen und Teil A ab Schritt 3 wiederholen. |
+| Der `authenticate`-Eintrag hat keinen `Location`-Header | Das ist der Eintrag **vor** dem Einmalcode. | Den **letzten** `authenticate`-Eintrag mit Status **302** nehmen. |
+| Nach der Anmeldung landest du im DKV-Dashboard | Du hast dich über die DKV-Webseite angemeldet statt über den Link. | Link aus dem Dialog benutzen, am besten im privaten Fenster. |
+| **DKV hat die Anfrage abgewiesen (403)** | Der DKV-Bot-Schutz hat deinen Home-Assistant-Server kurz gesperrt. | Später noch einmal versuchen. |
+| Im Dialog steht nur ein Wort wie `wrong_url` | Der Browser hat alte Übersetzungen im Speicher. | In Home Assistant `Strg+F5` drücken. |
+| Viele Sensoren zeigen „Unbekannt“ | Ohne Cockpit-Anmeldung zählt Home Assistant erst ab der Einrichtung. | Abwarten oder Teil B nachholen. |
+
+## Wenn die Anmeldung abläuft
+
+- **App-Anmeldung (Teil A):** Sie bleibt normalerweise dauerhaft gültig.
+  Läuft sie doch ab, zeigt Home Assistant bei der Integration **„Neu
+  konfigurieren“** an. Klick darauf und wiederhole Teil A.
+- **Cockpit-Anmeldung (Teil B):** DKV erlaubt hier **keine Daueranmeldung**.
+  Sie hält so lange wie deine Sitzung im DKV-Cockpit. Läuft sie ab, erscheint
+  unter **Einstellungen → Reparaturen** der Hinweis *DKV-Cockpit-Anmeldung
+  abgelaufen*. Alles andere läuft weiter, und die Historie-Sensoren zeigen dann
+  die Werte, die Home Assistant selbst mitgeschrieben hat. Zum Erneuern:
+  **DKV eCharge → Konfigurieren → Cockpit-Anmeldung**. Bist du im Browser noch
+  bei DKV angemeldet, geht es ohne Passwort.
+
+## Fragen und Antworten
+
+**Woher kommt die Ladehistorie?**
+Mit Cockpit-Anmeldung kommt sie direkt von DKV, auch ältere Vorgänge. Ohne
+Cockpit-Anmeldung schreibt Home Assistant selbst mit: Start und Ende aus dem
+Wallbox-Status, kWh und € aus den Erstattungszählern von DKV. Das gilt ab der
+Einrichtung. Am Attribut `source` des Sensors „Letzter Ladevorgang Start“
+siehst du, welche Quelle gerade genutzt wird.
+
+**Warum zeigt ein Ladevorgang erst später kWh an?**
+DKV bucht die Energie oft erst nach dem Ladevorgang. Home Assistant ordnet
+Nachbuchungen bis zu 48 Stunden dem letzten Vorgang zu.
+
+**Speichert die Integration mein Passwort?**
+Nein. Home Assistant bekommt dein Passwort nie zu sehen. Es speichert nur die
+Anmeldeschlüssel (Tokens), wie die DKV-App.
+
+**Verträgt sich das mit DKV@Home?**
+Ja. [DKV@Home](https://github.com/wirkaufenfair/DKV-At-Home-Home-Assistant)
+startet und stoppt Ladevorgänge, DKV eCharge wertet aus. Beide können
+gleichzeitig installiert sein.
+
+**Wie oft fragt die Integration bei DKV nach?**
+Den Wallbox-Status alle 2 Minuten, die Ladehistorie alle 30 Minuten. Das
+kannst du unter *Konfigurieren → Abfrage-Intervalle* ändern.
 
 ## Fehlerbericht
 
-Geräte & Dienste → DKV eCharge → ⋮ → **Diagnose herunterladen**. Die Datei
-enthält keine Tokens, Kennungen oder Adressen, aber die Struktur der
-DKV-Antworten und die Spaltennamen der Ladehistorie.
+**Geräte & Dienste → DKV eCharge → ⋮ → Diagnose herunterladen** und die Datei
+an ein [Issue](https://github.com/flame4ever/homeassistant-dkvecharge-Integration/issues)
+anhängen. Die Datei enthält keine Tokens, Kennungen oder Adressen.
 
 ## Danksagung
 
 Das Anmeldeverfahren (Keycloak-Client `dkv-app`, PKCE, Offline-Token) stammt
 aus [DKV@Home für Home Assistant](https://github.com/wirkaufenfair/DKV-At-Home-Home-Assistant)
 von wirkaufenfair (MIT-Lizenz).
+
+---
+
+## English
+
+Unofficial, read-only Home Assistant integration for the DKV@Home wallbox:
+status, reimbursed energy and amount, contract price, and charging history.
+
+**Setup:** Settings → Devices & services → Add integration → *DKV eCharge*.
+Open the link from the dialog in a private window with the developer tools
+open (F12 → Network → *Preserve log*), log in (incl. one-time code), take the
+`Location` response header of the **last** `authenticate?…` request (status
+302, starts with `com.dkv-mobility.app://oauth2redirect?`) and paste it within
+a minute. Next, optionally open the *DKV cockpit* link in the same window. You
+land on "Page not found"; copy the address bar
+(`https://my.dkv-mobility.com/auth/callback?…`) and paste it. This enables the
+full DKV charging history. The cockpit login is not permanent; when it expires,
+a repair issue appears. A username/password login inside Home Assistant is
+not possible because DKV's bot protection rejects server-side logins.
