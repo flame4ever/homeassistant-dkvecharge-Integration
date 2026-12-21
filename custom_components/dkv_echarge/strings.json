@@ -46,7 +46,7 @@
       },
       "cockpit": {
         "title": "DKV cockpit login",
-        "description": "Optional: second login for the DKV web cockpit, which provides the full DKV charging history. DKV does not allow a permanent login here; it lasts as long as your cockpit session. When it expires, HA reports it under Repairs and everything else keeps working.\n\n1. Open this link, ideally in a private window: [DKV cockpit login]({login_url}).\n2. Log in, enter the one-time code if asked.\n3. You land on a page with a short error (\"Unable to find ...\"). That is expected. Copy the full address from the address bar (starts with `https://my.dkv-mobility.com/auth/callback?`) and paste it below right away.",
+        "description": "Optional: second login for the DKV web cockpit, which provides the full DKV charging history. DKV does not allow a permanent login here; it lasts as long as your cockpit session. When it expires, HA reports it under Repairs and everything else keeps working.\n\n1. Open this link, ideally in a private window: [DKV cockpit login]({login_url}).\n2. Log in, enter the one-time code if asked.\n3. You land on the page \"We are sorry... Page not found\". That is expected. Copy the full address from the address bar (starts with `https://my.dkv-mobility.com/auth/callback?`) and paste it below right away.",
         "data": {
           "redirect_url": "Address from the address bar"
         }

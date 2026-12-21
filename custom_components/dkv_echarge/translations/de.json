@@ -46,7 +46,7 @@
       },
       "cockpit": {
         "title": "DKV-Cockpit-Anmeldung",
-        "description": "Optional: zweite Anmeldung für das DKV-Cockpit. Darüber kommt die komplette Ladehistorie von DKV. DKV erlaubt dafür keine Daueranmeldung, sie hält so lange wie deine Cockpit-Sitzung. Läuft sie ab, meldet HA das unter Reparaturen, der Rest läuft weiter.\n\n1. Diesen Link öffnen, am besten im privaten Fenster: [DKV-Cockpit-Anmeldung]({login_url}).\n2. Anmelden, ggf. Einmalcode eingeben.\n3. Du landest auf einer Seite mit einer kurzen Fehlermeldung (\"Unable to find ...\"). Das ist richtig. Die komplette Adresse aus der Adresszeile kopieren (beginnt mit `https://my.dkv-mobility.com/auth/callback?`) und sofort unten einfügen.",
+        "description": "Optional: zweite Anmeldung für das DKV-Cockpit. Darüber kommt die komplette Ladehistorie von DKV. DKV erlaubt dafür keine Daueranmeldung, sie hält so lange wie deine Cockpit-Sitzung. Läuft sie ab, meldet HA das unter Reparaturen, der Rest läuft weiter.\n\n1. Diesen Link öffnen, am besten im privaten Fenster: [DKV-Cockpit-Anmeldung]({login_url}).\n2. Anmelden, ggf. Einmalcode eingeben.\n3. Du landest auf der Seite „We are sorry... Page not found“. Das ist richtig. Die komplette Adresse aus der Adresszeile kopieren (beginnt mit `https://my.dkv-mobility.com/auth/callback?`) und sofort unten einfügen.",
         "data": {
           "redirect_url": "Adresse aus der Adresszeile"
         }

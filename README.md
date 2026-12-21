@@ -58,7 +58,7 @@ Erstattungszählern von DKV. Das gilt ab der Einrichtung, ältere Vorgänge fehl
 DKV (CSV-Export aus dem Web-Cockpit). Einrichten unter Geräte & Dienste →
 DKV eCharge → Konfigurieren → *Cockpit-Anmeldung*: Link öffnen, anmelden, die
 Adresse `https://my.dkv-mobility.com/auth/callback?…` aus der Adresszeile
-kopieren und einfügen. Kein Netzwerk-Tab nötig.
+kopieren (die Seite zeigt „Page not found“, das ist richtig) und sofort einfügen. Kein Netzwerk-Tab nötig.
 DKV erlaubt für das Cockpit keine Daueranmeldung. Läuft sie ab, erscheint
 unter *Reparaturen* ein Hinweis, und die Sensoren fallen auf die in HA
 mitgeschriebenen Werte zurück.
