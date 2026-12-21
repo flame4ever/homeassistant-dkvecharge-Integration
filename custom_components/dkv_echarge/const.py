@@ -53,6 +53,7 @@ CONF_USERNAME = "username"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_HISTORY_INTERVAL = "history_interval"
 CONF_DISTANCE_KM = "distance_km"
+CONF_DASHBOARD = "dashboard"
 DEFAULT_DISTANCE_KM = 50
 
 DEFAULT_SCAN_INTERVAL = 120  # seconds, live status of the wallbox

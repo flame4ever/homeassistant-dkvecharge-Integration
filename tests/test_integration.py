@@ -266,3 +266,30 @@ async def test_public_transactions(hass: HomeAssistant, aioclient_mock):
     from custom_components.dkv_echarge.diagnostics import async_get_config_entry_diagnostics
     diag = await async_get_config_entry_diagnostics(hass, entry)
     assert "70431001000000001" not in str(diag)
+
+
+async def test_dashboard(hass: HomeAssistant, aioclient_mock):
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.dkv_echarge.dashboard import URL_PATH
+    from homeassistant.components.lovelace.const import LOVELACE_DATA
+
+    assert await async_setup_component(hass, "lovelace", {})
+    _mock(aioclient_mock)
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={"refresh_token": "eyJa.b.c", "username": "a"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    dash = hass.data[LOVELACE_DATA].dashboards[URL_PATH]
+    config = await dash.async_load(False)
+    text = str(config)
+    assert "sensor.dkv_wallbox_reimbursement_last_12_months" in text
+    assert "sensor.dkv_ladekarte_public_more_than_50_km_away_12_months" in text
+    # all templates render
+    from homeassistant.helpers.template import Template
+    for section in config["views"][0]["sections"]:
+        for card in section["cards"]:
+            if card["type"] == "markdown":
+                Template(card["content"], hass).async_render()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert URL_PATH not in hass.data[LOVELACE_DATA].dashboards

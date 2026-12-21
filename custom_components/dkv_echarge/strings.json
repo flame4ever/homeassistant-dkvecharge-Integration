@@ -43,7 +43,8 @@
         "data": {
           "scan_interval": "Wallbox status interval (seconds)",
           "history_interval": "Service card interval (minutes)",
-          "distance_km": "Distance limit to the home wallbox (km)"
+          "distance_km": "Distance limit to the home wallbox (km)",
+          "dashboard": "Show the \"DKV eCharge\" dashboard in the sidebar"
         }
       },
       "cockpit": {

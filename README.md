@@ -57,6 +57,14 @@ Deine eigene Adresse wird dabei nicht verschickt. Als Standort zu Hause dient
 die Position der Wallbox bei DKV oder, falls DKV keine liefert, der
 Heimstandort von Home Assistant.
 
+**Fertiges Dashboard:** Die Integration legt links in der Seitenleiste das
+Dashboard **„DKV eCharge“** an: Kosten und Erstattung der letzten 12 Monate,
+die Verteilung zuhause / bis 50 km / über 50 km mit Anteil in Prozent, beide
+Monatstabellen und die Liste der öffentlichen Ladungen. Es passt sich deinen
+Entitäten automatisch an. Abschalten kannst du es unter **Konfigurieren →
+Einstellungen**. Möchtest du es verändern, kopiere es über „Rohdaten-Editor“
+in ein eigenes Dashboard und schalte das mitgelieferte ab.
+
 **DKV Konto**
 
 | Entität | Bedeutung |

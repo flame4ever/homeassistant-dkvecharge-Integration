@@ -34,6 +34,7 @@ from .const import (
     COCKPIT_REDIRECT_URI,
     COCKPIT_SCOPE,
     CONF_COCKPIT_TOKEN,
+    CONF_DASHBOARD,
     CONF_DISTANCE_KM,
     CONF_HISTORY_INTERVAL,
     CONF_REFRESH_TOKEN,
@@ -206,6 +207,9 @@ class DkvOptionsFlow(OptionsFlow):
                         CONF_DISTANCE_KM,
                         default=opts.get(CONF_DISTANCE_KM, DEFAULT_DISTANCE_KM),
                     ): vol.All(vol.Coerce(float), vol.Range(min=1, max=1000)),
+                    vol.Required(
+                        CONF_DASHBOARD, default=opts.get(CONF_DASHBOARD, True)
+                    ): bool,
                 }
             ),
         )

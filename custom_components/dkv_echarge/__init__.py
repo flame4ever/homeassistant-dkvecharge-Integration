@@ -8,11 +8,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from . import dashboard
 from .api import DkvClient
 from .const import (
     COCKPIT_CLIENT_ID,
     COCKPIT_REDIRECT_URI,
     CONF_COCKPIT_TOKEN,
+    CONF_DASHBOARD,
     CONF_HISTORY_INTERVAL,
     CONF_REFRESH_TOKEN,
     CONF_SCAN_INTERVAL,
@@ -56,6 +58,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DkvConfigEntry) -> bool:
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
+    if entry.options.get(CONF_DASHBOARD, True) and dashboard.async_register(hass, entry):
+        entry.async_on_unload(lambda: dashboard.async_unregister(hass))
     return True
 
 
@@ -65,6 +69,7 @@ def _options(entry: ConfigEntry) -> tuple:
         entry.options.get(CONF_HISTORY_INTERVAL),
         entry.options.get("cockpit_login_at"),
         entry.options.get("distance_km"),
+        entry.options.get(CONF_DASHBOARD),
     )
 
 

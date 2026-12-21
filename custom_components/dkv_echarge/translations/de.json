@@ -43,7 +43,8 @@
         "data": {
           "scan_interval": "Intervall Wallbox-Status (Sekunden)",
           "history_interval": "Intervall Ladekarte (Minuten)",
-          "distance_km": "Entfernungsgrenze zur Wallbox zu Hause (km)"
+          "distance_km": "Entfernungsgrenze zur Wallbox zu Hause (km)",
+          "dashboard": "Dashboard „DKV eCharge“ in der Seitenleiste anzeigen"
         }
       },
       "cockpit": {
