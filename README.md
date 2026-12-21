@@ -56,3 +56,9 @@ Intervall Wallbox-Status (Sekunden, Standard 120) und Intervall Ladehistorie
 Geräte & Dienste → DKV eCharge → ⋮ → **Diagnose herunterladen**. Die Datei
 enthält keine Tokens, Kennungen oder Adressen, aber die Struktur der
 DKV-Antworten und die Spaltennamen der Ladehistorie.
+
+## Danksagung
+
+Das Anmeldeverfahren (Keycloak-Client `dkv-app`, PKCE, Offline-Token) stammt
+aus [DKV@Home für Home Assistant](https://github.com/wirkaufenfair/DKV-At-Home-Home-Assistant)
+von wirkaufenfair (MIT-Lizenz).
