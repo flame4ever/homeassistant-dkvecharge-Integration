@@ -3,32 +3,32 @@
     "step": {
       "user": {
         "title": "DKV-Anmeldung",
-        "description": "1. Diesen Link öffnen, am besten in einem privaten Fenster: [DKV-Anmeldung]({login_url}). Nur dieser Link funktioniert, nicht die normale DKV-Webseite.\n2. F12 drücken, Tab Netzwerk öffnen und 'Protokoll beibehalten' anhaken.\n3. Bei DKV anmelden und, falls verlangt, den Einmalcode eingeben. Danach passiert scheinbar nichts, das ist normal.\n4. Im Netzwerk-Tab nach `authen` filtern, den LETZTEN Eintrag `authenticate?…` mit Status 302 anklicken und den Antwortheader `Location` kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?`).\n5. Die ganze Adresse sofort unten einfügen. Ein Refresh-Token (beginnt mit `eyJ`) geht auch.",
+        "description": "Du meldest dich einmal selbst im Browser bei DKV an und gibst Home Assistant danach den Anmelde-Code. Dein Passwort sieht Home Assistant nie. Du brauchst einen PC (Chrome, Edge oder Firefox). Dieses Fenster offen lassen.\n\n**1.** Ein privates Browserfenster öffnen (Strg+Umschalt+N, Firefox: Strg+Umschalt+P).\n**2.** Darin **F12** drücken → Reiter **Netzwerk** → Häkchen **Protokoll beibehalten** setzen. *Erst danach anmelden!*\n**3.** Diesen Link mit Rechtsklick kopieren und im privaten Fenster öffnen: [DKV-Anmeldung]({login_url}). Nur dieser Link funktioniert, nicht die normale DKV-Webseite.\n**4.** Mit E-Mail, Passwort und ggf. Einmalcode anmelden. Danach passiert scheinbar nichts. **Das ist richtig.** Fragt der Browser „DKV-App öffnen?“: Abbrechen.\n**5.** Im Netzwerk-Reiter ins Filterfeld `authen` tippen und den **letzten** Eintrag `authenticate?…` mit Status **302** anklicken.\n**6.** Unter **Antwortheader** den ganzen Wert von **Location** kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?`).\n**7.** **Sofort** unten einfügen und OK klicken. Der Code gilt nur ca. 1 Minute.\n\n🔒 Diese Adresse ist ein Anmeldeschlüssel: nur hier einfügen, nie in Chats oder Foren.",
         "data": {
           "redirect_url": "Weiterleitungs-Adresse oder Code"
         }
       },
       "reauth_confirm": {
         "title": "Erneut bei DKV anmelden",
-        "description": "1. Diesen Link öffnen, am besten in einem privaten Fenster: [DKV-Anmeldung]({login_url}). Nur dieser Link funktioniert, nicht die normale DKV-Webseite.\n2. F12 drücken, Tab Netzwerk öffnen und 'Protokoll beibehalten' anhaken.\n3. Bei DKV anmelden und, falls verlangt, den Einmalcode eingeben. Danach passiert scheinbar nichts, das ist normal.\n4. Im Netzwerk-Tab nach `authen` filtern, den LETZTEN Eintrag `authenticate?…` mit Status 302 anklicken und den Antwortheader `Location` kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?`).\n5. Die ganze Adresse sofort unten einfügen. Ein Refresh-Token (beginnt mit `eyJ`) geht auch.",
+        "description": "Die Anmeldung bei DKV ist abgelaufen. Bitte einmal neu anmelden, genau wie bei der Einrichtung.\n\nDu meldest dich einmal selbst im Browser bei DKV an und gibst Home Assistant danach den Anmelde-Code. Dein Passwort sieht Home Assistant nie. Du brauchst einen PC (Chrome, Edge oder Firefox). Dieses Fenster offen lassen.\n\n**1.** Ein privates Browserfenster öffnen (Strg+Umschalt+N, Firefox: Strg+Umschalt+P).\n**2.** Darin **F12** drücken → Reiter **Netzwerk** → Häkchen **Protokoll beibehalten** setzen. *Erst danach anmelden!*\n**3.** Diesen Link mit Rechtsklick kopieren und im privaten Fenster öffnen: [DKV-Anmeldung]({login_url}). Nur dieser Link funktioniert, nicht die normale DKV-Webseite.\n**4.** Mit E-Mail, Passwort und ggf. Einmalcode anmelden. Danach passiert scheinbar nichts. **Das ist richtig.** Fragt der Browser „DKV-App öffnen?“: Abbrechen.\n**5.** Im Netzwerk-Reiter ins Filterfeld `authen` tippen und den **letzten** Eintrag `authenticate?…` mit Status **302** anklicken.\n**6.** Unter **Antwortheader** den ganzen Wert von **Location** kopieren (beginnt mit `com.dkv-mobility.app://oauth2redirect?`).\n**7.** **Sofort** unten einfügen und OK klicken. Der Code gilt nur ca. 1 Minute.\n\n🔒 Diese Adresse ist ein Anmeldeschlüssel: nur hier einfügen, nie in Chats oder Foren.",
         "data": {
           "redirect_url": "Weiterleitungs-Adresse oder Code"
         }
       },
       "cockpit": {
         "title": "Ladehistorie (optional)",
-        "description": "Optional, für die komplette Ladehistorie von DKV. **Im selben Browser** wie eben diesen Link öffnen: [DKV-Cockpit]({login_url}). Da du gerade angemeldet bist, geht es ohne Passwort direkt weiter auf die Seite „We are sorry... Page not found“. Das ist richtig.\n\nDie komplette Adresse aus der **Adresszeile** kopieren (beginnt mit `https://my.dkv-mobility.com/auth/callback?`) und sofort unten einfügen. Kein F12 nötig.\n\nFeld leer lassen und OK = ohne Ladehistorie von DKV weiter (HA schreibt die Ladevorgänge dann selbst mit). Nachholen geht später unter Konfigurieren.",
+        "description": "**Geschafft, die Anmeldung hat geklappt!** Jetzt noch optional die Ladehistorie, **ohne F12 und meist ohne Passwort**:\n\n**1.** Diesen Link im **selben privaten Fenster** öffnen: [DKV-Cockpit]({login_url}).\n**2.** Du landest auf der Seite **„We are sorry… Page not found“**. **Das ist richtig!**\n**3.** Die ganze Adresse **oben aus der Adresszeile** kopieren (Strg+L, dann Strg+C). Sie beginnt mit `https://my.dkv-mobility.com/auth/callback?`.\n**4.** **Sofort** unten einfügen und OK klicken.\n\nKeine Lust oder klappt nicht? Feld **leer lassen** und OK. Home Assistant zählt die Ladevorgänge dann ab jetzt selbst mit. Nachholen jederzeit unter DKV eCharge → Konfigurieren → Cockpit-Anmeldung.",
         "data": {
           "redirect_url": "Adresse aus der Adresszeile"
         }
       }
     },
     "error": {
-      "invalid_code": "DKV hat den Code abgelehnt ({details}). Der Code gilt nur ca. 60 Sekunden und nur zusammen mit dem Link, der GERADE oben steht: Link erneut anklicken, neu anmelden, Adresse sofort einfügen.",
-      "blocked": "DKV hat die Anfrage abgewiesen (403). Bitte später erneut versuchen.",
-      "cannot_connect": "DKV ist nicht erreichbar ({details}).",
-      "wrong_url": "Das ist nicht die Adresse der DKV-App. Bitte den Link aus diesem Dialog verwenden (nicht die DKV-Webseite) und den Location-Header mit com.dkv-mobility.app:// einfügen.",
-      "wrong_url_cockpit": "Das ist nicht die richtige Adresse. Sie muss mit https://my.dkv-mobility.com/auth/callback? beginnen. Bitte den Link aus diesem Dialog verwenden."
+      "invalid_code": "DKV hat den Code abgelehnt ({details}). Meist ist er zu alt (gilt nur ca. 1 Minute), wurde schon benutzt oder stammt von einem alten Link. Oben steht jetzt ein **neuer** Link: damit die Schritte wiederholen und die Adresse schneller einfügen.",
+      "blocked": "DKV hat die Anfrage gerade abgewiesen (Bot-Schutz, Fehler 403). Bitte ein paar Minuten warten und erneut versuchen.",
+      "cannot_connect": "DKV ist gerade nicht erreichbar ({details}). Internetverbindung prüfen und später erneut versuchen.",
+      "wrong_url": "Das ist nicht die richtige Adresse. Gebraucht wird der **Location**-Wert aus dem Netzwerk-Reiter (beginnt mit `com.dkv-mobility.app://`), nicht die Adresse aus der Adresszeile. Und bitte den Link aus diesem Fenster benutzen, nicht die normale DKV-Webseite.",
+      "wrong_url_cockpit": "Das ist nicht die richtige Adresse. Sie muss mit `https://my.dkv-mobility.com/auth/callback?` beginnen. Bitte den Link aus diesem Fenster öffnen und die Adresse der Seite „Page not found“ aus der Adresszeile kopieren."
     },
     "abort": {
       "already_configured": "Dieses DKV-Konto ist schon eingerichtet.",
@@ -54,18 +54,18 @@
       },
       "cockpit": {
         "title": "DKV-Cockpit-Anmeldung",
-        "description": "Optional: zweite Anmeldung für das DKV-Cockpit. Darüber kommt die komplette Ladehistorie von DKV. DKV erlaubt dafür keine Daueranmeldung, sie hält so lange wie deine Cockpit-Sitzung. Läuft sie ab, meldet HA das unter Reparaturen, der Rest läuft weiter.\n\n1. Diesen Link öffnen (bist du im Browser noch bei DKV angemeldet, geht es ohne Passwort direkt weiter): [DKV-Cockpit-Anmeldung]({login_url}).\n2. Anmelden, ggf. Einmalcode eingeben.\n3. Du landest auf der Seite „We are sorry... Page not found“. Das ist richtig. Die komplette Adresse aus der Adresszeile kopieren (beginnt mit `https://my.dkv-mobility.com/auth/callback?`) und sofort unten einfügen.",
+        "description": "Damit holt Home Assistant die **komplette Ladehistorie** von DKV. Kein F12 nötig. DKV erlaubt hier keine Daueranmeldung: Läuft sie ab, erscheint ein Hinweis unter Einstellungen → Reparaturen, und du wiederholst diese Schritte. Alles andere läuft weiter.\n\n**1.** Diesen Link im Browser öffnen: [DKV-Cockpit-Anmeldung]({login_url}). Bist du dort noch bei DKV angemeldet, geht es ohne Passwort weiter. Sonst mit E-Mail, Passwort und ggf. Einmalcode anmelden.\n**2.** Du landest auf der Seite **„We are sorry… Page not found“**. **Das ist richtig!**\n**3.** Die ganze Adresse **oben aus der Adresszeile** kopieren (Strg+L, dann Strg+C). Sie beginnt mit `https://my.dkv-mobility.com/auth/callback?`.\n**4.** **Sofort** unten einfügen und OK klicken. Der Code gilt nur ca. 1 Minute.\n\n🔒 Diese Adresse nur hier einfügen, nie in Chats oder Foren.",
         "data": {
           "redirect_url": "Adresse aus der Adresszeile"
         }
       }
     },
     "error": {
-      "invalid_code": "DKV hat den Code abgelehnt ({details}). Der Code gilt nur ca. 60 Sekunden und nur zusammen mit dem Link, der GERADE oben steht: Link erneut anklicken, neu anmelden, Adresse sofort einfügen.",
-      "blocked": "DKV hat die Anfrage abgewiesen (403). Bitte später erneut versuchen.",
-      "cannot_connect": "DKV ist nicht erreichbar ({details}).",
-      "wrong_url": "Das ist nicht die Adresse der DKV-App. Bitte den Link aus diesem Dialog verwenden (nicht die DKV-Webseite) und den Location-Header mit com.dkv-mobility.app:// einfügen.",
-      "wrong_url_cockpit": "Das ist nicht die richtige Adresse. Sie muss mit https://my.dkv-mobility.com/auth/callback? beginnen. Bitte den Link aus diesem Dialog verwenden."
+      "invalid_code": "DKV hat den Code abgelehnt ({details}). Meist ist er zu alt (gilt nur ca. 1 Minute), wurde schon benutzt oder stammt von einem alten Link. Oben steht jetzt ein **neuer** Link: damit die Schritte wiederholen und die Adresse schneller einfügen.",
+      "blocked": "DKV hat die Anfrage gerade abgewiesen (Bot-Schutz, Fehler 403). Bitte ein paar Minuten warten und erneut versuchen.",
+      "cannot_connect": "DKV ist gerade nicht erreichbar ({details}). Internetverbindung prüfen und später erneut versuchen.",
+      "wrong_url": "Das ist nicht die richtige Adresse. Gebraucht wird der **Location**-Wert aus dem Netzwerk-Reiter (beginnt mit `com.dkv-mobility.app://`), nicht die Adresse aus der Adresszeile. Und bitte den Link aus diesem Fenster benutzen, nicht die normale DKV-Webseite.",
+      "wrong_url_cockpit": "Das ist nicht die richtige Adresse. Sie muss mit `https://my.dkv-mobility.com/auth/callback?` beginnen. Bitte den Link aus diesem Fenster öffnen und die Adresse der Seite „Page not found“ aus der Adresszeile kopieren."
     }
   },
   "entity": {

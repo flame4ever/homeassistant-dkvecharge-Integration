@@ -3,32 +3,32 @@
     "step": {
       "user": {
         "title": "DKV login",
-        "description": "1. Open this link, ideally in a private window: [DKV login]({login_url}). Only this link works, not the normal DKV website.\n2. Press F12, open the Network tab and tick 'Preserve log'.\n3. Log in to DKV and enter the one-time code if asked. The page then seems to do nothing, that is expected.\n4. Filter the Network tab for `authen`, click the LAST entry `authenticate?…` with status 302, and copy the response header `Location` (starts with `com.dkv-mobility.app://oauth2redirect?`).\n5. Paste the whole address below right away. A refresh token (starts with `eyJ`) is accepted as well.",
+        "description": "You log in to DKV yourself in your browser once and then give Home Assistant the login code. Home Assistant never sees your password. You need a computer (Chrome, Edge or Firefox). Keep this window open.\n\n**1.** Open a private browser window (Ctrl+Shift+N, Firefox: Ctrl+Shift+P).\n**2.** In it press **F12** → **Network** tab → tick **Preserve log**. *Only then log in!*\n**3.** Right-click this link, copy it and open it in the private window: [DKV login]({login_url}). Only this link works, not the normal DKV website.\n**4.** Log in with e-mail, password and the one-time code if asked. Afterwards nothing seems to happen. **That is expected.** If the browser asks to open the DKV app: Cancel.\n**5.** Type `authen` into the Network filter and click the **last** `authenticate?…` entry with status **302**.\n**6.** Under **Response Headers** copy the whole value of **Location** (starts with `com.dkv-mobility.app://oauth2redirect?`).\n**7.** Paste it below **right away** and click OK. The code is valid for about 1 minute only.\n\n🔒 This address is a login key: paste it here only, never into chats or forums.",
         "data": {
           "redirect_url": "Redirect address or code"
         }
       },
       "reauth_confirm": {
         "title": "Log in to DKV again",
-        "description": "1. Open this link, ideally in a private window: [DKV login]({login_url}). Only this link works, not the normal DKV website.\n2. Press F12, open the Network tab and tick 'Preserve log'.\n3. Log in to DKV and enter the one-time code if asked. The page then seems to do nothing, that is expected.\n4. Filter the Network tab for `authen`, click the LAST entry `authenticate?…` with status 302, and copy the response header `Location` (starts with `com.dkv-mobility.app://oauth2redirect?`).\n5. Paste the whole address below right away. A refresh token (starts with `eyJ`) is accepted as well.",
+        "description": "Your DKV login has expired. Please log in once more, exactly as during setup.\n\nYou log in to DKV yourself in your browser once and then give Home Assistant the login code. Home Assistant never sees your password. You need a computer (Chrome, Edge or Firefox). Keep this window open.\n\n**1.** Open a private browser window (Ctrl+Shift+N, Firefox: Ctrl+Shift+P).\n**2.** In it press **F12** → **Network** tab → tick **Preserve log**. *Only then log in!*\n**3.** Right-click this link, copy it and open it in the private window: [DKV login]({login_url}). Only this link works, not the normal DKV website.\n**4.** Log in with e-mail, password and the one-time code if asked. Afterwards nothing seems to happen. **That is expected.** If the browser asks to open the DKV app: Cancel.\n**5.** Type `authen` into the Network filter and click the **last** `authenticate?…` entry with status **302**.\n**6.** Under **Response Headers** copy the whole value of **Location** (starts with `com.dkv-mobility.app://oauth2redirect?`).\n**7.** Paste it below **right away** and click OK. The code is valid for about 1 minute only.\n\n🔒 This address is a login key: paste it here only, never into chats or forums.",
         "data": {
           "redirect_url": "Redirect address or code"
         }
       },
       "cockpit": {
         "title": "Charging history (optional)",
-        "description": "Optional, for the full DKV charging history. Open this link **in the same browser** as before: [DKV cockpit]({login_url}). As you are still logged in, it goes straight to the page \"We are sorry... Page not found\". That is expected.\n\nCopy the full address from the **address bar** (starts with `https://my.dkv-mobility.com/auth/callback?`) and paste it below right away. No F12 needed.\n\nLeave the field empty and press OK to continue without DKV history (HA records sessions itself). You can add it later under Configure.",
+        "description": "**Done, the login worked!** Optionally add the charging history now, **no F12 and usually no password**:\n\n**1.** Open this link in the **same private window**: [DKV cockpit]({login_url}).\n**2.** You land on the page **\"We are sorry… Page not found\"**. **That is expected!**\n**3.** Copy the whole address **from the address bar** (Ctrl+L, then Ctrl+C). It starts with `https://my.dkv-mobility.com/auth/callback?`.\n**4.** Paste it below **right away** and click OK.\n\nDon't want it or it does not work? Leave the field **empty** and click OK. Home Assistant then records charging sessions itself from now on. You can add it any time under DKV eCharge → Configure → Cockpit login.",
         "data": {
           "redirect_url": "Address from the address bar"
         }
       }
     },
     "error": {
-      "invalid_code": "DKV rejected the code ({details}). A code is valid for about 60 seconds and only with the link shown above RIGHT NOW: click the link again, log in, paste the address immediately.",
-      "blocked": "DKV rejected the request (403). Please try again later.",
-      "cannot_connect": "Could not reach DKV ({details}).",
-      "wrong_url": "That is not the DKV app address. Use the link from this dialog (not the DKV website) and paste the Location header starting with com.dkv-mobility.app://.",
-      "wrong_url_cockpit": "Wrong address. It must start with https://my.dkv-mobility.com/auth/callback?. Use the link from this dialog."
+      "invalid_code": "DKV rejected the code ({details}). Usually it is too old (valid for about 1 minute only), was already used, or comes from an old link. There is now a **new** link above: repeat the steps with it and paste the address faster.",
+      "blocked": "DKV just turned the request away (bot protection, error 403). Please wait a few minutes and try again.",
+      "cannot_connect": "DKV cannot be reached right now ({details}). Check your internet connection and try again later.",
+      "wrong_url": "That is not the right address. You need the **Location** value from the Network tab (starts with `com.dkv-mobility.app://`), not the address bar. And please use the link from this window, not the normal DKV website.",
+      "wrong_url_cockpit": "That is not the right address. It must start with `https://my.dkv-mobility.com/auth/callback?`. Open the link from this window and copy the address of the \"Page not found\" page from the address bar."
     },
     "abort": {
       "already_configured": "This DKV account is already set up.",
@@ -54,18 +54,18 @@
       },
       "cockpit": {
         "title": "DKV cockpit login",
-        "description": "Optional: second login for the DKV web cockpit, which provides the full DKV charging history. DKV does not allow a permanent login here; it lasts as long as your cockpit session. When it expires, HA reports it under Repairs and everything else keeps working.\n\n1. Open this link (if your browser is still logged in at DKV it goes straight through): [DKV cockpit login]({login_url}).\n2. Log in, enter the one-time code if asked.\n3. You land on the page \"We are sorry... Page not found\". That is expected. Copy the full address from the address bar (starts with `https://my.dkv-mobility.com/auth/callback?`) and paste it below right away.",
+        "description": "This lets Home Assistant fetch the **full charging history** from DKV. No F12 needed. DKV does not allow a permanent login here: when it expires, a notice appears under Settings → Repairs and you repeat these steps. Everything else keeps working.\n\n**1.** Open this link in your browser: [DKV cockpit login]({login_url}). If you are still logged in at DKV there, it goes straight through. Otherwise log in with e-mail, password and the one-time code if asked.\n**2.** You land on the page **\"We are sorry… Page not found\"**. **That is expected!**\n**3.** Copy the whole address **from the address bar** (Ctrl+L, then Ctrl+C). It starts with `https://my.dkv-mobility.com/auth/callback?`.\n**4.** Paste it below **right away** and click OK. The code is valid for about 1 minute only.\n\n🔒 Paste this address here only, never into chats or forums.",
         "data": {
           "redirect_url": "Address from the address bar"
         }
       }
     },
     "error": {
-      "invalid_code": "DKV rejected the code ({details}). A code is valid for about 60 seconds and only with the link shown above RIGHT NOW: click the link again, log in, paste the address immediately.",
-      "blocked": "DKV rejected the request (403). Please try again later.",
-      "cannot_connect": "Could not reach DKV ({details}).",
-      "wrong_url": "That is not the DKV app address. Use the link from this dialog (not the DKV website) and paste the Location header starting with com.dkv-mobility.app://.",
-      "wrong_url_cockpit": "Wrong address. It must start with https://my.dkv-mobility.com/auth/callback?. Use the link from this dialog."
+      "invalid_code": "DKV rejected the code ({details}). Usually it is too old (valid for about 1 minute only), was already used, or comes from an old link. There is now a **new** link above: repeat the steps with it and paste the address faster.",
+      "blocked": "DKV just turned the request away (bot protection, error 403). Please wait a few minutes and try again.",
+      "cannot_connect": "DKV cannot be reached right now ({details}). Check your internet connection and try again later.",
+      "wrong_url": "That is not the right address. You need the **Location** value from the Network tab (starts with `com.dkv-mobility.app://`), not the address bar. And please use the link from this window, not the normal DKV website.",
+      "wrong_url_cockpit": "That is not the right address. It must start with `https://my.dkv-mobility.com/auth/callback?`. Open the link from this window and copy the address of the \"Page not found\" page from the address bar."
     }
   },
   "entity": {

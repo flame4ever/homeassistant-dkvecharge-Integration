@@ -169,6 +169,16 @@ siehst du, welche Quelle gerade genutzt wird.
 DKV bucht die Energie oft erst nach dem Ladevorgang. Home Assistant ordnet
 Nachbuchungen bis zu 48 Stunden dem letzten Vorgang zu.
 
+**Warum kann ich nicht einfach E-Mail und Passwort in Home Assistant eingeben?**
+Das ist eine bewusste Entscheidung. DKV schützt die Anmeldung mit einem
+Bot-Schutz (Akamai). Schickt ein Server wie Home Assistant das
+Anmeldeformular ab, antwortet DKV sofort mit „Access Denied“, noch bevor das
+Passwort geprüft wird. Das ließe sich nur umgehen, wenn sich die Integration
+als echter Browser ausgibt, also den Bot-Schutz von DKV austrickst. Das macht
+diese Integration absichtlich **nicht**: DKV könnte es jederzeit sperren, und
+es würde einen Schutzmechanismus von DKV aushebeln. Außerdem verlangt DKV bei
+vielen Konten einen Einmalcode, den du ohnehin selbst eingeben müsstest.
+
 **Speichert die Integration mein Passwort?**
 Nein. Home Assistant bekommt dein Passwort nie zu sehen. Es speichert nur die
 Anmeldeschlüssel (Tokens), wie die DKV-App.
@@ -211,4 +221,10 @@ land on "Page not found"; copy the address bar
 (`https://my.dkv-mobility.com/auth/callback?…`) and paste it. This enables the
 full DKV charging history. The cockpit login is not permanent; when it expires,
 a repair issue appears. A username/password login inside Home Assistant is
-not possible because DKV's bot protection rejects server-side logins.
+not possible because DKV's bot protection (Akamai) rejects server-side logins.
+Getting around it would mean impersonating a browser, which this integration
+deliberately does not do.
+
+**Never share the addresses you copy during login** (they contain a one-time
+login code) or anything starting with `eyJ` (tokens). Paste them into Home
+Assistant only.
