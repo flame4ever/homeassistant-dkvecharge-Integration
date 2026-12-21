@@ -12,7 +12,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import DkvAuthError, DkvBlockedError, DkvClient, DkvError, DkvNotAvailable
+from .api import DkvAuthError, DkvBlockedError, DkvClient, DkvError
 from .const import (
     CONF_HISTORY_INTERVAL,
     CONF_SCAN_INTERVAL,
@@ -55,12 +55,11 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return True
         except DkvAuthError:
             raise
-        except DkvNotAvailable as err:
+        except DkvError as err:
+            if data["errors"].get(key) != str(err):
+                _LOGGER.warning("DKV-Abruf %s fehlgeschlagen: %s", key, err)
             data["errors"][key] = str(err)
             data.setdefault(key, None)
-        except DkvError as err:
-            data["errors"][key] = str(err)
-            _LOGGER.debug("%s fehlgeschlagen: %s", key, err)
         return False
 
     async def _async_update_data(self) -> dict[str, Any]:
@@ -68,7 +67,7 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         data.setdefault("errors", {})
         now = dt_util.utcnow()
         try:
-            ok = await self._part(data, "charge_points", self.client.get_charge_points())
+            await self._part(data, "charge_points", self.client.get_charge_points())
 
             # slow data: cards, customer, web overview (every history interval)
             if self._slow_at is None or now - self._slow_at >= self.history_interval:
@@ -90,8 +89,9 @@ class DkvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except DkvBlockedError as err:
             raise UpdateFailed(str(err)) from err
 
-        if not ok and not data.get("charge_points"):
-            raise UpdateFailed(data["errors"].get("charge_points", "Keine Daten"))
+        parts = ("charge_points", "cards", "customer", "hsre_overview", "sessions_csv")
+        if not any(data.get(p) for p in parts):
+            raise UpdateFailed(f"Keine Daten von DKV: {data['errors']}")
 
         self._evaluate_history(data)
         data["last_update"] = now

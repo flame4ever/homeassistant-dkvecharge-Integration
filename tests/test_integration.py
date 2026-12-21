@@ -96,3 +96,18 @@ async def test_auth_failure_starts_reauth(hass: HomeAssistant, aioclient_mock):
     await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.SETUP_ERROR
     assert any(f["context"]["source"] == "reauth" for f in hass.config_entries.flow.async_progress())
+
+
+async def test_endpoint_401_is_not_reauth(hass: HomeAssistant, aioclient_mock):
+    aioclient_mock.post(TOKEN_URL, json={"access_token": jwt(preferred_username="a"), "refresh_token": "eyJa.b.c"})
+    aioclient_mock.get(URL_CHARGE_POINTS, status=401)
+    aioclient_mock.get(URL_SERVICE_CARDS, json=CARDS)
+    aioclient_mock.get(URL_CUSTOMER_CURRENT, status=401)
+    aioclient_mock.get(URL_HSRE_OVERVIEW, status=401)
+    aioclient_mock.get(URL_SESSIONS_EXPORT, status=401)
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={"refresh_token": "eyJa.b.c", "username": "a"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+    assert not hass.config_entries.flow.async_progress()

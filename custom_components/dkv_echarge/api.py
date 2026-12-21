@@ -262,7 +262,10 @@ class DkvClient:
             break
         name = url.rsplit("/apidnext/", 1)[-1]
         if status == 401:
-            raise DkvAuthError(f"{name}: nicht autorisiert (401)")
+            # The token was just refreshed successfully, so the login itself is
+            # fine: this endpoint does not accept the app token. Not a reason
+            # to ask the user to log in again.
+            raise DkvNotAvailable(f"{name}: nicht autorisiert (401)")
         if status == 403:
             if "Access Denied" in body:
                 raise DkvBlockedError(f"{name}: von DKV abgewiesen (403)")
