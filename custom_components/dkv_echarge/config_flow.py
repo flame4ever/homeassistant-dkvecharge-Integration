@@ -47,6 +47,8 @@ from .const import (
     DEFAULT_HISTORY_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    HELPER_GUIDE_URL,
+    HELPER_URL,
     MIN_SCAN_INTERVAL,
 )
 
@@ -112,8 +114,15 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
         self._verifier, challenge = generate_pkce()
         self._url = build_authorize_url(secrets.token_urlsafe(16), challenge)
 
+    def _login_menu(self, step_id: str) -> ConfigFlowResult:
+        return self.async_show_menu(
+            step_id=step_id,
+            menu_options=["auto", "manual"],
+            description_placeholders={"helper_url": HELPER_URL, "guide_url": HELPER_GUIDE_URL},
+        )
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="user", menu_options=["auto", "manual"])
+        return self._login_menu("user")
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         return await self.async_step_reauth_confirm()
@@ -121,7 +130,7 @@ class DkvConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reauth_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="reauth_confirm", menu_options=["auto", "manual"])
+        return self._login_menu("reauth_confirm")
 
     async def async_step_manual(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return await self._login("manual", user_input)

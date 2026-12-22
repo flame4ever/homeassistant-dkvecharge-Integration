@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "DKV-Anmeldung",
-        "description": "Wie möchtest du dich anmelden?\n\n**Wie in der DKV-App:** Du meldest dich ganz normal im Browser an, danach geht es hier von selbst weiter. Dafür muss auf diesem Windows-PC einmal der kleine Helfer installiert sein (Datei `install.cmd` im Ordner `tools/windows` des GitHub-Projekts herunterladen und doppelklicken).\n\n**Mit F12:** Ohne Helfer, dafür kopierst du die Anmeldeadresse einmal von Hand aus den Entwicklerwerkzeugen.",
+        "description": "Wie möchtest du dich anmelden?\n\n**Wie in der DKV-App:** Du meldest dich ganz normal im Browser an, danach geht es hier von selbst weiter. Dafür muss auf diesem Windows-PC einmal der kleine Helfer installiert sein:\n\n1. [Helfer herunterladen (ZIP)]({helper_url})\n2. Rechtsklick auf die ZIP-Datei, **Alle extrahieren**\n3. Im entpackten Ordner `install.cmd` doppelklicken\n\n[Ausführliche Anleitung]({guide_url})\n\n**Mit F12:** Ohne Helfer, dafür kopierst du die Anmeldeadresse einmal von Hand aus den Entwicklerwerkzeugen.",
         "menu_options": {
           "auto": "Anmelden wie in der DKV-App (mit Windows-Helfer)",
           "manual": "Anmelden mit F12 (ohne Helfer)"
@@ -11,7 +11,7 @@
       },
       "reauth_confirm": {
         "title": "Erneut bei DKV anmelden",
-        "description": "Die Anmeldung bei DKV ist abgelaufen. Bitte einmal neu anmelden.\n\n**Wie in der DKV-App:** normal im Browser anmelden, es geht von selbst weiter (Windows-Helfer nötig).\n\n**Mit F12:** ohne Helfer, Adresse von Hand kopieren.",
+        "description": "Die Anmeldung bei DKV ist abgelaufen. Bitte einmal neu anmelden.\n\n**Wie in der DKV-App:** Du meldest dich ganz normal im Browser an, danach geht es hier von selbst weiter. Dafür muss auf diesem Windows-PC einmal der kleine Helfer installiert sein:\n\n1. [Helfer herunterladen (ZIP)]({helper_url})\n2. Rechtsklick auf die ZIP-Datei, **Alle extrahieren**\n3. Im entpackten Ordner `install.cmd` doppelklicken\n\n[Ausführliche Anleitung]({guide_url})\n\n**Mit F12:** Ohne Helfer, dafür kopierst du die Anmeldeadresse einmal von Hand aus den Entwicklerwerkzeugen.",
         "menu_options": {
           "auto": "Anmelden wie in der DKV-App (mit Windows-Helfer)",
           "manual": "Anmelden mit F12 (ohne Helfer)"

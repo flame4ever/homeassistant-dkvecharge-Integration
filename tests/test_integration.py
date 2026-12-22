@@ -33,6 +33,7 @@ async def test_config_flow(hass: HomeAssistant, aioclient_mock):
     _mock(aioclient_mock)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.MENU
+    assert result["description_placeholders"]["helper_url"].endswith("/dkv-anmelde-helfer.zip")
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manual"})
     assert result["type"] is FlowResultType.FORM
     assert "client_id=dkv-app" in result["description_placeholders"]["login_url"]
@@ -326,3 +327,16 @@ async def test_config_flow_like_app(hass: HomeAssistant, aioclient_mock, hass_cl
         result = await hass.config_entries.flow.async_configure(result["flow_id"])
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["refresh_token"] == "eyJnew.r.t"
+
+
+def test_windows_helper_zip_matches_sources():
+    """The downloadable ZIP must contain the current helper files (CRLF)."""
+    import pathlib
+    import zipfile
+
+    folder = pathlib.Path(__file__).parent.parent / "tools" / "windows"
+    with zipfile.ZipFile(folder / "dkv-anmelde-helfer.zip") as archive:
+        assert sorted(archive.namelist()) == ["dkv-login.ps1", "install.cmd", "uninstall.cmd"]
+        for name in archive.namelist():
+            source = (folder / name).read_bytes().replace(b"\r\n", b"\n")
+            assert archive.read(name) == source.replace(b"\n", b"\r\n")

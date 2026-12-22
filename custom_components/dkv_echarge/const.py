@@ -62,3 +62,7 @@ MIN_SCAN_INTERVAL = 30
 
 USER_AGENT = "HomeAssistant-DKV-eCharge"
 
+# Windows login helper (links shown in the login dialog)
+PROJECT_URL = "https://github.com/flame4ever/homeassistant-dkvecharge-Integration"
+HELPER_URL = f"{PROJECT_URL}/raw/main/tools/windows/dkv-anmelde-helfer.zip"
+HELPER_GUIDE_URL = f"{PROJECT_URL}/blob/main/tools/windows/README.md"

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "DKV login",
-        "description": "How do you want to log in?\n\n**Like the DKV app:** log in normally in your browser and the setup continues by itself. Requires the small helper on this Windows PC (download `install.cmd` from the `tools/windows` folder of the GitHub project and double-click it).\n\n**With F12:** no helper, you copy the login address from the developer tools once.",
+        "description": "How do you want to log in?\n\n**Like the DKV app:** log in normally in your browser and the setup continues by itself. This Windows PC needs the small helper once:\n\n1. [Download the helper (ZIP)]({helper_url})\n2. Right-click the ZIP file, **Extract all**\n3. Double-click `install.cmd` in the extracted folder\n\n[Detailed guide (German)]({guide_url})\n\n**With F12:** no helper, you copy the login address from the developer tools once.",
         "menu_options": {
           "auto": "Log in like the DKV app (with Windows helper)",
           "manual": "Log in with F12 (no helper)"
@@ -11,7 +11,7 @@
       },
       "reauth_confirm": {
         "title": "Log in to DKV again",
-        "description": "The DKV login has expired. Please log in again.\n\n**Like the DKV app:** log in normally, it continues by itself (Windows helper required).\n\n**With F12:** no helper, copy the address by hand.",
+        "description": "The DKV login has expired. Please log in again.\n\n**Like the DKV app:** log in normally in your browser and the setup continues by itself. This Windows PC needs the small helper once:\n\n1. [Download the helper (ZIP)]({helper_url})\n2. Right-click the ZIP file, **Extract all**\n3. Double-click `install.cmd` in the extracted folder\n\n[Detailed guide (German)]({guide_url})\n\n**With F12:** no helper, you copy the login address from the developer tools once.",
         "menu_options": {
           "auto": "Log in like the DKV app (with Windows helper)",
           "manual": "Log in with F12 (no helper)"

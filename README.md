@@ -112,7 +112,13 @@ musst du nur **einmal** machen. Danach bleibt die Integration angemeldet.
 
 ### Am einfachsten: Anmelden wie in der DKV-App (Windows)
 
-1. Einmalig den **Anmelde-Helfer** installieren, siehe [tools/windows](tools/windows/README.md).
+1. Einmalig den Anmelde-Helfer installieren:
+   - **⬇️ [Helfer herunterladen (ZIP)](https://github.com/flame4ever/homeassistant-dkvecharge-Integration/raw/main/tools/windows/dkv-anmelde-helfer.zip)**
+   - Rechtsklick auf die ZIP-Datei → **Alle extrahieren…** → **Extrahieren**.
+   - Im entpackten Ordner **`install.cmd`** doppelklicken. Bei der Warnung von
+     Windows: **Weitere Informationen → Trotzdem ausführen**.
+   - Alle Details, Hilfe bei Problemen und das Entfernen stehen in der
+     [ausführlichen Anleitung](tools/windows/README.md).
 2. In Home Assistant **DKV eCharge** hinzufügen und **„Anmelden wie in der DKV-App“** wählen.
 3. Auf **Weiter** klicken, im neuen Tab normal bei DKV anmelden (E-Mail, Passwort, ggf. Einmalcode).
 4. Fragt der Browser „DKV eCharge Home Assistant öffnen?“: **Öffnen**. Fertig, Home Assistant macht von selbst weiter.
@@ -268,7 +274,11 @@ status, reimbursed energy and amount, contract price, charging history, and
 public charging with your DKV card (sessions, kWh and cost per month and year,
 same list as "All transactions" in the DKV app).
 
-**Setup:** Settings → Devices & services → Add integration → *DKV eCharge*.
+**Easiest login (Windows):** [download the login helper (ZIP)](https://github.com/flame4ever/homeassistant-dkvecharge-Integration/raw/main/tools/windows/dkv-anmelde-helfer.zip), extract
+it, double-click `install.cmd`, then choose *Log in like the DKV app* during
+setup. No developer tools needed.
+
+**Setup without helper:** Settings → Devices & services → Add integration → *DKV eCharge*.
 Open the link from the dialog in a private window with the developer tools
 open (F12 → Network → *Preserve log*), log in (incl. one-time code), take the
 `Location` response header of the **last** `authenticate?…` request (status

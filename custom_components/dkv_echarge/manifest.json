@@ -11,5 +11,5 @@
   "issue_tracker": "https://github.com/flame4ever/homeassistant-dkvecharge-Integration/issues",
   "loggers": ["custom_components.dkv_echarge"],
   "requirements": [],
-  "version": "0.9.1"
+  "version": "0.9.2"
 }
