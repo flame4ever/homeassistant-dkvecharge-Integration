@@ -2,9 +2,8 @@
 
 The integration registers a read-only (YAML mode) Lovelace dashboard whose
 cards point at this installation's entities, looked up by unique_id, so it
-works regardless of language or renamed entities. To customise it, open the
-raw configuration editor, copy everything into a dashboard of your own and
-switch this one off in the options.
+works regardless of language or renamed entities. The same blocks are available
+as "DKV eCharge" card for any other dashboard (see card.py).
 """
 
 from __future__ import annotations
@@ -62,8 +61,8 @@ def _monthly_table(entity: str, color: str) -> str:
     )
 
 
-def build_config(ids: dict[str, str], km: float) -> dict[str, Any]:
-    """Lovelace config for the entity ids of one config entry."""
+def build_blocks(ids: dict[str, str], km: float) -> dict[str, list[dict[str, Any]]]:
+    """Cards per topic, shared by the dashboard and the DKV eCharge card."""
     home_amount = ids["amount_12_months"]
     public_amount = ids["public_amount_12_months"]
     home_n = ids["home_sessions_12_months"]
@@ -93,6 +92,64 @@ def build_config(ids: dict[str, str], km: float) -> dict[str, Any]:
         "{{ '%.2f' | format(x.amount or 0) | replace('.', ',') }}&nbsp;€ |\n"
         "{% endfor -%}"
     )
+    full = {"columns": "full"}
+    return {
+        "totals": [
+            {
+                "type": "tile",
+                "entity": public_amount,
+                "name": "Öffentlich Kosten 12 Monate",
+                "icon": "mdi:ev-station",
+                "color": "red",
+                "grid_options": {"columns": 6},
+            },
+            {
+                "type": "tile",
+                "entity": home_amount,
+                "name": "Erstattung 12 Monate",
+                "icon": "mdi:home-lightning-bolt",
+                "color": "green",
+                "grid_options": {"columns": 6},
+            },
+        ],
+        "overview": [{"type": "markdown", "content": overview}],
+        "home_monthly": [
+            {
+                "type": "heading",
+                "heading": "Erstattung zuhause pro Monat",
+                "icon": "mdi:home-lightning-bolt",
+            },
+            {
+                "type": "markdown",
+                "grid_options": full,
+                "content": _monthly_table(home_amount, "#43a047"),
+            },
+        ],
+        "public_monthly": [
+            {"type": "heading", "heading": "Öffentliche Kosten pro Monat", "icon": "mdi:cash"},
+            {
+                "type": "markdown",
+                "grid_options": full,
+                "content": _monthly_table(public_amount, "#e53935"),
+            },
+        ],
+        "sessions": [
+            {
+                "type": "heading",
+                "heading": "Öffentliche Ladungen",
+                "icon": "mdi:map-marker-distance",
+            },
+            {"type": "markdown", "grid_options": full, "content": sessions},
+        ],
+    }
+
+
+# Blocks per column, used by the dashboard and by the card with block "all"
+COLUMNS = (("totals", "overview", "home_monthly"), ("public_monthly",), ("sessions",))
+
+
+def build_config(blocks: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """Lovelace config of the ready-made dashboard."""
     return {
         "title": TITLE,
         "views": [
@@ -107,68 +164,9 @@ def build_config(ids: dict[str, str], km: float) -> dict[str, Any]:
                     {
                         "type": "grid",
                         "column_span": 1,
-                        "cards": [
-                            {
-                                "type": "tile",
-                                "entity": public_amount,
-                                "name": "Öffentlich Kosten 12 Monate",
-                                "icon": "mdi:ev-station",
-                                "color": "red",
-                                "grid_options": {"columns": 6},
-                            },
-                            {
-                                "type": "tile",
-                                "entity": home_amount,
-                                "name": "Erstattung 12 Monate",
-                                "icon": "mdi:home-lightning-bolt",
-                                "color": "green",
-                                "grid_options": {"columns": 6},
-                            },
-                            {"type": "markdown", "content": overview},
-                            {
-                                "type": "heading",
-                                "heading": "Erstattung zuhause pro Monat",
-                                "icon": "mdi:home-lightning-bolt",
-                            },
-                            {
-                                "type": "markdown",
-                                "grid_options": {"columns": "full"},
-                                "content": _monthly_table(home_amount, "#43a047"),
-                            },
-                        ],
-                    },
-                    {
-                        "type": "grid",
-                        "column_span": 1,
-                        "cards": [
-                            {
-                                "type": "heading",
-                                "heading": "Öffentliche Kosten pro Monat",
-                                "icon": "mdi:cash",
-                            },
-                            {
-                                "type": "markdown",
-                                "grid_options": {"columns": "full"},
-                                "content": _monthly_table(public_amount, "#e53935"),
-                            },
-                        ],
-                    },
-                    {
-                        "type": "grid",
-                        "column_span": 1,
-                        "cards": [
-                            {
-                                "type": "heading",
-                                "heading": "Öffentliche Ladungen",
-                                "icon": "mdi:map-marker-distance",
-                            },
-                            {
-                                "type": "markdown",
-                                "grid_options": {"columns": "full"},
-                                "content": sessions,
-                            },
-                        ],
-                    },
+                        "cards": [card for block in column for card in blocks[block]],
+                    }
+                    for column in COLUMNS
                 ],
             }
         ],
@@ -182,6 +180,16 @@ KEYS = (
     "public_near_12_months",
     "public_far_12_months",
 )
+
+
+def blocks_for_entry(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, list[dict[str, Any]]]:
+    """Blocks with the entity ids of this config entry."""
+    registry = er.async_get(hass)
+    ids = {}
+    for key in KEYS:
+        uid = f"{entry.unique_id}_{key}"
+        ids[key] = registry.async_get_entity_id("sensor", DOMAIN, uid) or f"sensor.{key}"
+    return build_blocks(ids, entry.runtime_data.distance_km)
 
 
 class DkvDashboard(LovelaceConfig):
@@ -200,13 +208,7 @@ class DkvDashboard(LovelaceConfig):
         return "yaml"
 
     def _config(self) -> dict[str, Any]:
-        registry = er.async_get(self.hass)
-        ids = {}
-        for key in KEYS:
-            uid = f"{self._entry.unique_id}_{key}"
-            ids[key] = registry.async_get_entity_id("sensor", DOMAIN, uid) or f"sensor.{key}"
-        km = self._entry.runtime_data.distance_km
-        return build_config(ids, km)
+        return build_config(blocks_for_entry(self.hass, self._entry))
 
     async def async_get_info(self) -> dict[str, Any]:
         return {"mode": "yaml", "views": 1}

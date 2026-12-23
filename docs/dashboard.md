@@ -1,4 +1,37 @@
-# Dashboard-Beispiele
+# DKV in deinen Dashboards
+
+## Karte „DKV eCharge“ (empfohlen)
+
+Die Integration bringt eine eigene Karte mit. Sie findet deine Entitäten selbst,
+du musst nichts kopieren oder anpassen.
+
+1. Dein Dashboard öffnen und oben rechts auf den **Stift** klicken.
+2. **Karte hinzufügen** und nach **DKV** suchen. Fehlt die Karte, die Seite
+   einmal mit `Strg+F5` neu laden (in der Handy-App: App ganz schließen und neu öffnen).
+3. Auswählen, was die Karte zeigen soll, und **Speichern**.
+
+| Auswahl | `block` | Inhalt |
+| --- | --- | --- |
+| Alles | `all` | das ganze DKV-Dashboard |
+| Kosten und Erstattung (12 Monate) | `totals` | die beiden Kacheln |
+| Zuhause / nah / fern mit Prozent | `overview` | Anzahl und Anteil der Ladungen |
+| Erstattung zuhause pro Monat | `home_monthly` | Monatstabelle |
+| Öffentliche Kosten pro Monat | `public_monthly` | Monatstabelle |
+| Liste der öffentlichen Ladungen | `sessions` | Datum, Ort, Entfernung, kWh, Kosten |
+
+In YAML:
+
+```yaml
+type: custom:dkv-echarge-card
+block: sessions
+```
+
+**Das ganze Dashboard als eigener Tab:** Im Ziel-Dashboard eine neue Ansicht mit
+dem Typ **Panel (einzelne Karte)** anlegen und darin die Karte mit der Auswahl
+**Alles** einfügen. Den Eintrag „DKV eCharge“ in der Seitenleiste kannst du dann
+unter **DKV eCharge → Konfigurieren → Einstellungen** abschalten.
+
+# Eigene Karten bauen
 
 Die Entity-IDs hängen von der Sprache bei der Einrichtung ab. Prüfe sie unter
 **Einstellungen → Geräte & Dienste → DKV eCharge → Entitäten** und ersetze sie

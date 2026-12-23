@@ -340,3 +340,23 @@ def test_windows_helper_zip_matches_sources():
         for name in archive.namelist():
             source = (folder / name).read_bytes().replace(b"\r\n", b"\n")
             assert archive.read(name) == source.replace(b"\n", b"\r\n")
+
+
+async def test_card_blocks(hass: HomeAssistant, aioclient_mock, hass_ws_client):
+    """The card gets the same cards as the ready-made dashboard."""
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, DOMAIN, {})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "dkv_echarge/blocks"})
+    assert (await client.receive_json())["error"]["code"] == "not_loaded"
+
+    _mock(aioclient_mock)
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="a", data={"refresh_token": "eyJa.b.c", "username": "a"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "dkv_echarge/blocks"})
+    result = (await client.receive_json())["result"]
+    assert {b for column in result["columns"] for b in column} == set(result["blocks"])
+    assert result["blocks"]["totals"][1]["entity"] == "sensor.dkv_wallbox_reimbursement_last_12_months"

@@ -62,8 +62,13 @@ Dashboard **„DKV eCharge“** an: Kosten und Erstattung der letzten 12 Monate,
 die Verteilung zuhause / bis 50 km / über 50 km mit Anteil in Prozent, beide
 Monatstabellen und die Liste der öffentlichen Ladungen. Es passt sich deinen
 Entitäten automatisch an. Abschalten kannst du es unter **Konfigurieren →
-Einstellungen**. Möchtest du es verändern, kopiere es über „Rohdaten-Editor“
-in ein eigenes Dashboard und schalte das mitgelieferte ab.
+Einstellungen**.
+
+**In andere Dashboards übernehmen:** Dieselben Inhalte gibt es als Karte
+**„DKV eCharge“** für jedes deiner Dashboards, einzeln oder alles zusammen.
+Dashboard öffnen → Stift → **Karte hinzufügen** → nach **DKV** suchen →
+auswählen, was die Karte zeigen soll. Danach kannst du sie wie jede andere Karte
+verschieben. Mehr dazu in [docs/dashboard.md](docs/dashboard.md).
 
 **DKV Konto**
 
